@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Hadith Library — احادیث کا مطالعہ، تلاش اور حوالہ">
+<title>The Hadith Library | کتبِ حدیث</title>
+<style>
+:root{--green:#0b5d45;--deep:#073d30;--gold:#d8b56d;--paper:#fbfaf6;--ink:#17231e;--muted:#64736c;--line:#e6e8e1}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.75}
+header{background:linear-gradient(120deg,var(--deep),#117253);color:white;padding:22px 5vw 28px}
+.top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:48px;height:48px;border:1px solid #ffffff66;border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:25px}
+h1{font-size:clamp(23px,4vw,34px);margin:0}.sub{margin:3px 0 0;color:#d7e9df;font-size:14px}
+nav{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}nav a{color:white;text-decoration:none;border:1px solid #ffffff44;border-radius:30px;padding:6px 13px;font-size:14px}
+main{max-width:1100px;margin:28px auto;padding:0 5vw}.hero{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 8px 24px #1231}
+.hero h2{margin:0 0 5px;color:var(--deep);font-size:25px}.hero p{margin:0;color:var(--muted)}
+.controls{display:grid;grid-template-columns:1fr 220px 150px;gap:10px;margin-top:20px}
+input,select{font:inherit;border:1px solid #d8ded8;border-radius:10px;padding:12px;background:white;color:var(--ink);min-width:0}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 12px}.section-title h2{margin:0;color:var(--deep);font-size:21px}
+.books{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
+.book{background:white;border:1px solid var(--line);border-radius:13px;padding:14px;text-align:right;cursor:pointer;color:var(--ink);font:inherit}
+.book:hover,.book.active{border-color:var(--green);background:#eef7f1}.book strong{display:block;color:var(--deep)}.book small{color:var(--muted)}
+.list{display:grid;gap:12px}.hadith{background:white;border:1px solid var(--line);border-radius:14px;padding:17px}.hadith h3{margin:0 0 8px;color:var(--deep);font-size:17px}.hadith .arabic{font-size:23px;line-height:2.1;text-align:right;color:#173e31}.translation{color:#394840;margin:7px 0}.meta{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{border:0;border-radius:9px;background:var(--green);color:white;padding:9px 14px;font:inherit;cursor:pointer}.btn.secondary{background:#edf3ee;color:var(--deep);border:1px solid #d8e4dc}
+footer{margin-top:42px;background:#082f26;color:#e8f1eb;padding:25px 5vw;text-align:center}footer a{color:#f0d69e;text-decoration:none;margin:0 7px}.note{font-size:13px;color:#f6e5b7;margin-top:12px}
+.empty{padding:24px;text-align:center;background:white;border:1px dashed #ccd7ce;border-radius:12px;color:var(--muted)}
+@media(max-width:700px){.controls{grid-template-columns:1fr}.top{align-items:flex-start}.hero{padding:18px}.hadith .arabic{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+ <div class="brand"><div class="mark">۞</div><div><h1>The Hadith Library</h1><p class="sub">احادیثِ نبوی ﷺ کا مطالعہ اور تلاش</p></div></div>
+ <div style="font-size:13px;color:#d7e9df">علم • تحقیق • حوالہ</div>
+</div><nav><a href="#home">ہوم</a><a href="#books">کتبِ حدیث</a><a href="#hadiths">احادیث</a><a href="#social">سوشل میڈیا</a></nav></header>
+<main id="home">
+<section class="hero"><h2>حدیثِ نبوی ﷺ کی لائبریری</h2><p>کتاب، حدیث نمبر یا الفاظ کے ذریعے تلاش کریں۔ حدیث کھول کر اس کا متن اور حوالہ دیکھیں۔</p>
+<div class="controls"><input id="search" type="search" placeholder="حدیث نمبر یا الفاظ تلاش کریں..." aria-label="حدیث تلاش کریں">
+<select id="language" aria-label="زبان"><option value="ur">اردو</option><option value="ar">العربية</option><option value="en">English</option><option value="both">اردو + English</option></select>
+<button class="btn" id="clear">تلاش صاف کریں</button></div></section>
+<section id="books"><div class="section-title"><h2>کتبِ حدیث</h2><span style="color:var(--muted);font-size:13px">کتاب منتخب کریں</span></div><div class="books" id="bookList"></div></section>
+<section id="hadiths"><div class="section-title"><h2>احادیث</h2><span id="count" style="color:var(--muted);font-size:13px"></span></div><div class="list" id="hadithList"></div></section>
+</main>
+<footer id="social"><strong>ہم سے رابطہ کریں</strong><p>
+<a href="#" data-social="YouTube">YouTube</a><a href="#" data-social="Facebook">Facebook</a><a href="#" data-social="WhatsApp">WhatsApp</a><a href="#" data-social="Instagram">Instagram</a><a href="#" data-social="TikTok">TikTok</a><a href="#" data-social="Telegram">Telegram</a>
+</p><div class="note">ابتدائی نمونہ: نیچے موجود چند اندراجات صرف ویب سائٹ کی جانچ کے لیے ہیں۔ مکمل مستند حدیث ڈیٹا اور تراجم شامل کرنے سے پہلے ماخذ اور حوالہ جات کی تصدیق ضروری ہے۔</div><p style="font-size:12px;color:#b9cfc3">© The Hadith Library</p></footer>
+<script>
+const books=[
+{id:"all",name:"تمام کتب",en:"All collections",desc:"تمام دستیاب مجموعے"},
+{id:"bukhari",name:"صحیح بخاری",en:"Sahih al-Bukhari",desc:"امام بخاری"},
+{id:"muslim",name:"صحیح مسلم",en:"Sahih Muslim",desc:"امام مسلم"},
+{id:"abudawud",name:"سنن ابو داؤد",en:"Sunan Abi Dawud",desc:"امام ابو داؤد"},
+{id:"tirmidhi",name:"جامع ترمذی",en:"Jami` at-Tirmidhi",desc:"امام ترمذی"},
+{id:"nasai",name:"سنن نسائی",en:"Sunan an-Nasa'i",desc:"امام نسائی"},
+{id:"ibnmajah",name:"سنن ابن ماجہ",en:"Sunan Ibn Majah",desc:"امام ابن ماجہ"}
+];
+// These are clearly marked sample records, not a complete or verified hadith database.
+const sample=[
+{book:"bukhari",bookName:"صحیح بخاری",number:"1",arabic:"إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",ur:"اعمال کا دارومدار نیتوں پر ہے، اور ہر شخص کو وہی ملے گا جس کی اس نے نیت کی۔",en:"Actions are judged by intentions, and each person will have what they intended.",ref:"صحیح بخاری، حدیث 1 (نمونہ اندراج)"},
+{book:"muslim",bookName:"صحیح مسلم",number:"1",arabic:"الدِّينُ النَّصِيحَةُ",ur:"دین خیرخواہی کا نام ہے۔",en:"The religion is sincere advice.",ref:"صحیح مسلم (نمونہ اندراج؛ نمبرنگ نسخوں کے لحاظ سے مختلف ہو سکتی ہے)"},
+{book:"tirmidhi",bookName:"جامع ترمذی",number:"—",arabic:"",ur:"اس کتاب کا مستند ریکارڈ ڈیٹا سورس منسلک ہونے کے بعد ظاہر ہوگا۔",en:"Verified records will appear after connecting a reliable data source.",ref:"ڈیٹا سورس درکار ہے"}
+];
+let selected="all";
+const bookList=document.getElementById("bookList"), list=document.getElementById("hadithList");
+function renderBooks(){bookList.innerHTML=books.map(b=>`<button class="book ${selected===b.id?'active':''}" data-book="${b.id}"><strong>${b.name}</strong><small>${b.en}</small></button>`).join("");bookList.querySelectorAll("button").forEach(b=>b.onclick=()=>{selected=b.dataset.book;renderBooks();renderHadiths()})}
+function renderHadiths(){const q=document.getElementById("search").value.trim().toLowerCase(),lang=document.getElementById("language").value;
+let rows=sample.filter(h=>(selected==="all"||h.book===selected)&&(!q||[h.number,h.arabic,h.ur,h.en,h.bookName].join(" ").toLowerCase().includes(q)));
+document.getElementById("count").textContent=rows.length+" نمونہ اندراجات";
+if(!rows.length){list.innerHTML='<div class="empty">کوئی نتیجہ نہیں ملا۔ مکمل حدیث ڈیٹا شامل ہونے کے بعد مزید نتائج دستیاب ہوں گے۔</div>';return}
+list.innerHTML=rows.map((h,i)=>`<article class="hadith"><h3>${h.bookName} — حدیث نمبر ${h.number}</h3>${h.arabic?`<div class="arabic" dir="rtl">${h.arabic}</div>`:""}${lang!=="ar"?`<p class="translation">${h.ur}</p>`:""}${lang==="en"||lang==="both"?`<p class="translation" dir="ltr">${h.en}</p>`:""}<div class="meta">حوالہ: ${h.ref}</div><div class="actions"><button class="btn secondary" data-detail="${i}">تفصیل دیکھیں</button></div></article>`).join("");
+list.querySelectorAll("[data-detail]").forEach(btn=>btn.onclick=()=>{const h=rows[Number(btn.dataset.detail)];alert(`${h.bookName} — حدیث ${h.number}\n\n${h.arabic}\n\n${h.ur}\n\n${h.en}\n\n${h.ref}`)})}
+document.getElementById("search").addEventListener("input",renderHadiths);document.getElementById("language").addEventListener("change",renderHadiths);
+document.getElementById("clear").onclick=()=>{document.getElementById("search").value="";selected="all";renderBooks();renderHadiths()};
+document.querySelectorAll("[data-social]").forEach(a=>a.onclick=e=>{e.preventDefault();alert(a.dataset.social+" کا اصل لنک بعد میں آپ کے فراہم کردہ لنک سے شامل کیا جائے گا۔")});
+renderBooks();renderHadiths();
+</script>
+</body></html>
