@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin Login | The Hadith Library</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--green:#006653;--deep:#064b3e;--paper:#f6f7f2;--ink:#17352f;--muted:#65756f;--line:#dce5df;--white:#fff;--red:#a52d2d}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif}
+    header{background:linear-gradient(120deg,var(--deep),#087b60);color:#fff;padding:22px max(20px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    header h1{font-size:25px;margin:0}header p{margin:4px 0 0;color:#d9eee6}header a{color:#fff;text-decoration:none;border:1px solid #ffffff66;border-radius:24px;padding:8px 14px}
+    main{max-width:1000px;margin:38px auto;padding:0 18px}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 10px 30px #17352f0a}
+    .narrow{max-width:480px;margin:50px auto}.hidden{display:none!important}h2{margin:0 0 8px;color:var(--green)}.muted{color:var(--muted)}label{display:block;font-weight:700;margin:14px 0 6px}input,textarea,select{width:100%;padding:12px 13px;border:1px solid #cbd9d1;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:90px;resize:vertical}button{border:0;border-radius:10px;background:var(--green);color:#fff;padding:11px 17px;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.secondary{background:#edf5f0;color:var(--green);border:1px solid var(--line)}.danger{background:#a52d2d}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.message{margin-top:14px;padding:11px 13px;border-radius:9px;background:#edf5f0;color:var(--green);white-space:pre-wrap}.error{background:#fff0f0;color:var(--red)}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.full{grid-column:1/-1}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.toolbar input{max-width:320px}.record{border:1px solid var(--line);border-radius:12px;padding:15px;margin-top:12px}.record h3{margin:0 0 6px}.record p{margin:5px 0;color:var(--muted);overflow-wrap:anywhere}.small{font-size:13px;color:var(--muted)}footer{text-align:center;color:var(--muted);padding:28px 12px;font-size:13px}
+    @media(max-width:650px){.panel{padding:19px}.grid{grid-template-columns:1fr}.full{grid-column:auto}header h1{font-size:21px}}
+  </style>
+</head>
+<body>
+<header><div><h1>The Hadith Library — Admin</h1><p>Secure content management</p></div><a href="./">View public website</a></header>
+<main>
+  <section id="loginPanel" class="panel narrow">
+    <h2>Admin Login</h2><p class="muted">Sign in with the administrator account registered in Supabase.</p>
+    <form id="loginForm">
+      <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <div class="actions"><button id="loginButton" type="submit">Sign in</button></div>
+    </form><div id="loginMessage" role="status" aria-live="polite"></div>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="panel">
+      <div class="topline"><div><h2>Admin Dashboard</h2><div id="adminEmail" class="small"></div></div><button id="logoutButton" class="secondary" type="button">Sign out</button></div>
+      <h3 id="formHeading">Add a Hadith</h3>
+      <form id="hadithForm" class="grid">
+        <input id="recordId" type="hidden">
+        <div><label for="collection">Collection / Book ID</label><input id="collection" placeholder="bukhari" required></div>
+        <div><label for="hadithNumber">Hadith number</label><input id="hadithNumber" placeholder="1" required></div>
+        <div class="full"><label for="chapter">Chapter</label><input id="chapter" placeholder="Chapter title"></div>
+        <div class="full"><label for="arabic">Arabic text</label><textarea id="arabic" dir="rtl" placeholder="Arabic matn"></textarea></div>
+        <div class="full"><label for="english">English translation</label><textarea id="english" placeholder="Verified English translation"></textarea></div>
+        <div class="full"><label for="urdu">Urdu translation</label><textarea id="urdu" dir="rtl" placeholder="مستند اردو ترجمہ"></textarea></div>
+        <div><label for="reference">Reference / Source</label><input id="reference" placeholder="Book, chapter, number or URL"></div>
+        <div><label for="grade">Grade</label><input id="grade" placeholder="e.g. Sahih (only if verified)"></div>
+        <div class="full actions"><button id="saveButton" type="submit">Save Hadith</button><button id="cancelEdit" class="secondary hidden" type="button">Cancel edit</button></div>
+      </form>
+      <div id="formMessage" role="status" aria-live="polite"></div>
+    </div>
+    <div class="panel" style="margin-top:22px">
+      <div class="topline"><div><h2>Saved Hadiths</h2><div id="recordCount" class="small">Loading…</div></div><div class="toolbar"><input id="filterInput" type="search" placeholder="Filter by book or number"><button id="refreshButton" class="secondary" type="button">Refresh</button></div></div>
+      <div id="records"><p class="muted">Loading records…</p></div>
+    </div>
+  </section>
+</main>
+<footer>Only approved administrators can manage content. Never add unverified or fabricated Hadith text.</footer>
+<script>
+(() => {
+  'use strict';
+  const SUPABASE_URL = 'https://bprlvxozvrpkmqavtcgm.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_AP57pTcBOeoHKO3ec9c23w_KlzyrMdh';
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const $ = id => document.getElementById(id);
+  let hadithRows = [];
+  const showMessage = (node, message, isError=false) => { node.className = message ? `message${isError?' error':''}` : ''; node.textContent = message; };
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+  async function checkAdminAndShow(session) {
+    if (!session) { $('dashboard').classList.add('hidden'); $('loginPanel').classList.remove('hidden'); return; }
+    const { data, error } = await db.rpc('is_admin');
+    if (error || data !== true) {
+      await db.auth.signOut();
+      $('dashboard').classList.add('hidden'); $('loginPanel').classList.remove('hidden');
+      showMessage($('loginMessage'), 'This account is not authorized as an administrator. Contact the site owner.', true);
+      return;
+    }
+    $('loginPanel').classList.add('hidden'); $('dashboard').classList.remove('hidden');
+    $('adminEmail').textContent = session.user.email || '';
+    await loadHadiths();
+  }
+
+  $('loginForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = $('loginButton'); button.disabled = true; showMessage($('loginMessage'), 'Signing in…');
+    const { data, error } = await db.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+    button.disabled = false;
+    if (error) { showMessage($('loginMessage'), error.message, true); return; }
+    $('password').value = '';
+    await checkAdminAndShow(data.session);
+  });
+
+  $('logoutButton').addEventListener('click', async () => { await db.auth.signOut(); $('dashboard').classList.add('hidden'); $('loginPanel').classList.remove('hidden'); showMessage($('loginMessage'), 'You have signed out.'); });
+
+  function resetForm() { $('hadithForm').reset(); $('recordId').value=''; $('formHeading').textContent='Add a Hadith'; $('saveButton').textContent='Save Hadith'; $('cancelEdit').classList.add('hidden'); }
+  $('cancelEdit').addEventListener('click', resetForm);
+
+  $('hadithForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = $('saveButton'); button.disabled = true;
+    const payload = {
+      collection: $('collection').value.trim(), hadith_number: $('hadithNumber').value.trim(),
+      chapter: $('chapter').value.trim() || null, arabic: $('arabic').value.trim() || null,
+      english: $('english').value.trim() || null, urdu: $('urdu').value.trim() || null,
+      reference: $('reference').value.trim() || null, grade: $('grade').value.trim() || null,
+      updated_at: new Date().toISOString()
+    };
+    const id = $('recordId').value;
+    const result = id
+      ? await db.from('hadiths').update(payload).eq('id', id)
+      : await db.from('hadiths').insert(payload);
+    button.disabled = false;
+    if (result.error) { showMessage($('formMessage'), result.error.message, true); return; }
+    showMessage($('formMessage'), id ? 'Hadith updated.' : 'Hadith saved.'); resetForm(); await loadHadiths();
+  });
+
+  function renderRows() {
+    const query = $('filterInput').value.trim().toLowerCase();
+    const filtered = hadithRows.filter(row => `${row.collection} ${row.hadith_number} ${row.chapter||''} ${row.reference||''}`.toLowerCase().includes(query));
+    $('recordCount').textContent = `${filtered.length} record(s) shown · ${hadithRows.length} total`;
+    if (!filtered.length) { $('records').innerHTML = '<p class="muted">No records found. Add a verified Hadith using the form above.</p>'; return; }
+    $('records').innerHTML = filtered.map(row => `<article class="record">
+      <h3>${escapeHtml(row.collection)} — Hadith ${escapeHtml(row.hadith_number)}</h3>
+      <p>${escapeHtml(row.chapter || row.reference || 'No chapter/reference entered')}</p>
+      ${row.arabic ? `<p dir="rtl">${escapeHtml(row.arabic)}</p>` : ''}
+      ${row.english ? `<p>${escapeHtml(row.english)}</p>` : ''}
+      <div class="actions"><button class="secondary" type="button" data-edit="${escapeHtml(row.id)}">Edit</button><button class="danger" type="button" data-delete="${escapeHtml(row.id)}">Delete</button></div>
+    </article>`).join('');
+    $('records').querySelectorAll('[data-edit]').forEach(button => button.addEventListener('click', () => editRecord(button.dataset.edit)));
+    $('records').querySelectorAll('[data-delete]').forEach(button => button.addEventListener('click', () => deleteRecord(button.dataset.delete)));
+  }
+
+  async function loadHadiths() {
+    $('records').innerHTML = '<p class="muted">Loading records…</p>';
+    const { data, error } = await db.from('hadiths').select('*').order('id', { ascending: false }).limit(200);
+    if (error) { $('records').textContent = error.message; $('recordCount').textContent = 'Could not load records'; return; }
+    hadithRows = data || []; renderRows();
+  }
+  function editRecord(id) {
+    const row = hadithRows.find(item => String(item.id) === String(id)); if (!row) return;
+    $('recordId').value=row.id; $('collection').value=row.collection||''; $('hadithNumber').value=row.hadith_number||'';
+    $('chapter').value=row.chapter||''; $('arabic').value=row.arabic||''; $('english').value=row.english||'';
+    $('urdu').value=row.urdu||''; $('reference').value=row.reference||''; $('grade').value=row.grade||'';
+    $('formHeading').textContent='Edit Hadith'; $('saveButton').textContent='Update Hadith'; $('cancelEdit').classList.remove('hidden');
+    $('hadithForm').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  async function deleteRecord(id) {
+    if (!confirm('Delete this Hadith record permanently?')) return;
+    const { error } = await db.from('hadiths').delete().eq('id', id);
+    if (error) { alert(error.message); return; }
+    await loadHadiths();
+  }
+  $('filterInput').addEventListener('input', renderRows);
+  $('refreshButton').addEventListener('click', loadHadiths);
+  db.auth.getSession().then(({data}) => checkAdminAndShow(data.session));
+  db.auth.onAuthStateChange((_event, session) => { if (!session) { $('dashboard').classList.add('hidden'); $('loginPanel').classList.remove('hidden'); } });
+})();
+</script>
+</body>
+</html>
