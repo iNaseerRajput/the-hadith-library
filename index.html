@@ -43,6 +43,27 @@ footer{margin-top:42px;background:#082f26;color:#e8f1eb;padding:30px 18px;text-a
 .rating-status{min-height:24px;color:var(--green);font-size:14px}
 .rating-status.error{color:var(--red)}
 
+.action-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 0}
+.action-card{display:flex;align-items:center;justify-content:center;gap:9px;min-height:58px;border-radius:14px;text-decoration:none;font-weight:700;box-shadow:0 5px 15px #17352f14;transition:transform .2s,box-shadow .2s}
+.action-card:hover{transform:translateY(-3px);box-shadow:0 9px 20px #17352f20}
+.action-card span{font-size:20px}
+.action-read{background:#fff;color:#075b49;border:1px solid #dce5df}
+.action-share{background:#eaf4ee;color:#075b49;border:1px solid #cfe1d6}
+.action-comment{background:#fff7e7;color:#77520b;border:1px solid #efdfb7}
+.action-rate{background:#fff;color:#8a6411;border:1px solid #ead9aa}
+.comment-panel{margin-top:26px}
+.comment-panel h2{margin:0 0 6px;color:var(--green);font-size:22px}
+.comment-form{max-width:680px;margin:18px auto;display:grid;gap:10px}
+.comment-form textarea{width:100%;min-height:110px;padding:12px 13px;border:1px solid #cbd9d1;border-radius:10px;font:inherit;resize:vertical}
+.comment-list{display:grid;gap:12px;margin-top:20px;text-align:left}
+.public-comment{padding:15px 17px;border:1px solid var(--line);border-radius:13px;background:#fbfdfb}
+.public-comment strong{color:var(--deep)}
+.public-comment p{margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.comment-status{min-height:24px;color:var(--green);font-size:14px}
+.comment-status.error{color:var(--red)}
+@media(max-width:650px){.action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.action-card{min-height:54px;padding:9px 6px;font-size:14px}}
+
+
 </style>
 </head>
 <body>
@@ -55,6 +76,12 @@ footer{margin-top:42px;background:#082f26;color:#e8f1eb;padding:30px 18px;text-a
   <h2>Welcome to The Hadith Library</h2>
   <p class="welcome-actions">Read <span>•</span> Share <span>•</span> Comment <span>•</span> Rate</p>
   <p class="welcome-note">Explore Hadith, share knowledge, and leave your honest comments and ratings.</p>
+  <div class="action-grid" aria-label="Quick actions">
+    <a class="action-card action-read" href="#books"><span aria-hidden="true">📖</span> Read</a>
+    <a class="action-card action-share" href="#social"><span aria-hidden="true">↗</span> Share</a>
+    <a class="action-card action-comment" href="#comments"><span aria-hidden="true">💬</span> Comment</a>
+    <a class="action-card action-rate" href="#rating"><span aria-hidden="true">★</span> Rate</a>
+  </div>
 </section>
 <section class="panel hero"><h2>The Prophetic Hadith Library</h2><p>Search by collection, Hadith number, chapter, or words. Original Arabic text and translations appear when they are available in the selected record.</p>
  <div class="controls"><input id="search" type="search" placeholder="Search by Hadith number, words, chapter, or reference…" aria-label="Search Hadith"><select id="language" aria-label="Display language"><option value="en">English</option><option value="ar">Arabic</option><option value="ur">Urdu</option><option value="both">Arabic + English</option><option value="all">All available languages</option></select><button id="searchButton" type="button">Search</button></div>
@@ -62,6 +89,18 @@ footer{margin-top:42px;background:#082f26;color:#e8f1eb;padding:30px 18px;text-a
 </section>
 <section id="books"><div class="section-title"><h2>Hadith Books</h2><div class="filters"><select id="collectionFilter" aria-label="Filter by collection"><option value="all">All Collections</option></select><select id="sortFilter" aria-label="Sort records"><option value="asc">Oldest / Lowest number first</option><option value="desc">Newest / Highest number first</option></select></div></div><div class="books" id="bookList"></div></section>
 <section id="hadiths"><div class="section-title"><h2>Hadith Records</h2><span id="count" class="small"></span></div><div id="hadithList" class="list"><div class="empty">Loading Hadith records…</div></div><div class="pager"><button id="prevPage" class="secondary" type="button" disabled>Previous</button><span id="pageLabel">Page 1</span><button id="nextPage" class="secondary" type="button" disabled>Next</button></div></section>
+
+<section class="panel comment-panel" id="comments">
+  <h2>Visitor Comments</h2>
+  <p class="rating-intro">Share a respectful comment about The Hadith Library. Comments appear publicly only after admin approval.</p>
+  <form class="comment-form" id="commentForm">
+    <input id="commentName" type="text" maxlength="40" minlength="2" placeholder="Your name" aria-label="Your name" required>
+    <textarea id="commentText" maxlength="1200" minlength="5" placeholder="Write your comment (5–1200 characters)..." aria-label="Your comment" required></textarea>
+    <div><button id="commentSubmit" type="submit">Submit Comment</button></div>
+    <div id="commentStatus" class="comment-status" role="status" aria-live="polite"></div>
+  </form>
+  <div id="publicComments" class="comment-list" aria-live="polite"><p class="small">Loading approved comments…</p></div>
+</section>
 
 <section class="panel rating-panel" id="rating">
   <h2>Rate The Hadith Library</h2>
@@ -165,6 +204,28 @@ footer{margin-top:42px;background:#082f26;color:#e8f1eb;padding:30px 18px;text-a
    return `<article class="hadith"><h3>${escapeHtml(title)}</h3>${arabic}${english}${urdu}<div class="meta">${book}${chapterTitle}</div>${details}</article>`;
   }).join('');
  }
+
+ async function loadApprovedComments() {
+  const target=$('publicComments');
+  const {data,error}=await db.from('website_comments').select('id,display_name,comment,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(50);
+  if(error){target.innerHTML='<p class="small">Comments are temporarily unavailable.</p>';return;}
+  if(!data||!data.length){target.innerHTML='<p class="small">No approved comments yet. You can be the first to share a respectful comment.</p>';return;}
+  target.innerHTML=data.map(item=>'<article class="public-comment"><strong>'+escapeHtml(item.display_name)+'</strong><p>'+escapeHtml(item.comment)+'</p></article>').join('');
+ }
+ $('commentForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const button=$('commentSubmit'), status=$('commentStatus');
+  const display_name=$('commentName').value.trim(), comment=$('commentText').value.trim();
+  if(display_name.length<2||comment.length<5){status.textContent='Please enter your name and a comment of at least 5 characters.';status.className='comment-status error';return;}
+  button.disabled=true;button.textContent='Submitting…';status.textContent='';status.className='comment-status';
+  const {error}=await db.from('website_comments').insert({display_name,comment,status:'pending'});
+  button.disabled=false;button.textContent='Submit Comment';
+  if(error){status.textContent='Could not submit your comment. Please try again.';status.className='comment-status error';return;}
+  $('commentForm').reset();
+  status.textContent='Thank you! Your comment has been sent for admin approval.';
+  await loadApprovedComments();
+ });
+
  async function loadHadiths() {
   setStatus('Loading records from the Hadith database…');
   $('hadithList').innerHTML='<div class="empty">Loading Hadith records…</div>';
@@ -251,6 +312,7 @@ footer{margin-top:42px;background:#082f26;color:#e8f1eb;padding:30px 18px;text-a
  $('language').addEventListener('change',renderHadiths);
  $('prevPage').addEventListener('click',()=>{if(state.page>1){state.page--;renderHadiths();}});
  $('nextPage').addEventListener('click',()=>{if(state.page*PAGE_SIZE<state.filteredRows.length){state.page++;renderHadiths();}});
+ loadApprovedComments();
  loadHadiths();
  loadRatingSummary();
 })();
