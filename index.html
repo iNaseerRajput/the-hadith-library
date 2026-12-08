@@ -64,6 +64,66 @@ footer{margin-top:42px;background:#082f26;color:#e8f1eb;padding:30px 18px;text-a
 @media(max-width:650px){.action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.action-card{min-height:54px;padding:9px 6px;font-size:14px}}
 
 
+
+/* Professional visual refresh */
+:root{--green:#08745a;--deep:#073d32;--paper:#f4f7f3;--ink:#18352e;--muted:#687b73;--line:#dce7df;--gold:#d7b56d}
+body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 50% -15%,#e3efe7 0,transparent 55%),var(--paper);color:var(--ink)}
+header{position:relative;background:linear-gradient(118deg,#062f28 0%,#075744 58%,#0c8061 100%);padding:22px max(20px,calc((100% - 1180px)/2));box-shadow:0 8px 28px #062f2826}
+.mark{width:54px;height:54px;border:1px solid #e3c77e99;background:#ffffff0c;color:#e7ca83;box-shadow:inset 0 0 0 4px #ffffff09}
+h1{letter-spacing:-.7px;font-weight:750}
+.tagline{font-size:15px}
+nav{gap:7px}
+nav a{padding:9px 15px;border-color:#ffffff38;font-weight:600;transition:.2s}
+nav a:hover{background:#ffffff20;border-color:#ffffff90;transform:translateY(-1px)}
+main{max-width:1180px;margin:34px auto 58px;padding:0 22px}
+.panel{border:1px solid #dce7df;border-radius:22px;padding:clamp(20px,3vw,30px);box-shadow:0 14px 38px #143b2c0b;background:#fff}
+.welcome-banner{border-radius:24px;padding:clamp(28px,5vw,48px) 24px;background:radial-gradient(circle at 80% 15%,#ffffff20,transparent 28%),linear-gradient(125deg,#063d32,#08775b 65%,#0b8a69);box-shadow:0 18px 40px #064b3e24}
+.welcome-banner h2{letter-spacing:-.8px}
+.action-grid{max-width:850px;margin:25px auto 0;gap:14px}
+.action-card{min-height:62px;border-radius:16px;font-size:15px}
+.hero{margin-top:22px}
+.hero h2{font-size:clamp(23px,3vw,29px);letter-spacing:-.5px}
+.controls{gap:12px;margin-top:22px}
+input,select,.comment-form textarea,.rating-form textarea{border-color:#d5e1d9;border-radius:13px;padding:13px 15px;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#178568;box-shadow:0 0 0 4px #0b80601a}
+button,.button{border-radius:12px;background:linear-gradient(135deg,#08745a,#075440);box-shadow:0 5px 14px #0754401b;transition:transform .18s,box-shadow .18s,filter .18s}
+button:hover,.button:hover{filter:brightness(1.06);transform:translateY(-1px);box-shadow:0 8px 18px #07544025}
+button:active{transform:translateY(0)}
+.secondary{background:#edf5f0;color:#075b49;border:1px solid #d5e5da;box-shadow:none}
+.section-title{margin:34px 0 15px}
+.section-title h2{font-size:23px;letter-spacing:-.4px}
+.filters select{border-radius:12px}
+.books{grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:13px}
+.book{border-radius:16px;padding:17px;border-color:#e0e9e3;box-shadow:0 5px 15px #143b2c07;transition:transform .18s,border-color .18s,box-shadow .18s}
+.book:hover,.book.active{transform:translateY(-2px);box-shadow:0 10px 22px #143b2c10}
+.book strong{font-size:15px}
+.book small{display:block;margin-top:3px}
+.list{gap:16px}
+.hadith{border-radius:18px;padding:clamp(18px,3vw,25px);border-color:#e0e9e3;box-shadow:0 7px 22px #143b2c08;transition:box-shadow .2s}
+.hadith:hover{box-shadow:0 12px 28px #143b2c10}
+.hadith h3{font-size:19px;letter-spacing:-.2px}
+.arabic{font-size:clamp(25px,3vw,30px);line-height:2.15;padding:12px 0;color:#123f32}
+.translation{line-height:1.85}
+.meta{background:#f7faf7;border:1px solid #e8eee9;border-radius:13px;padding:13px;margin-top:16px}
+.hadith details{padding-top:3px}
+.hadith summary{padding:8px 0}
+.empty,.status{border-radius:16px;padding:24px}
+.pager{margin:24px 0}
+.comment-panel,.rating-panel{border-radius:22px}
+.comment-panel h2,.rating-panel h2{font-size:24px;letter-spacing:-.4px}
+.comment-form{max-width:720px}
+.public-comment{border-radius:15px;padding:18px;background:linear-gradient(135deg,#fff,#fbfdfb);border-color:#e3ebe5}
+.rating-stars{gap:11px}
+.rating-star{font-size:42px;transition:transform .15s,color .15s}
+.rating-star:hover{transform:scale(1.12)}
+footer{margin-top:58px;background:linear-gradient(120deg,#052c25,#073f32);padding:42px 20px 30px}
+footer>strong{font-size:22px;letter-spacing:-.3px}
+.social-links{max-width:900px;margin:22px auto;gap:10px}
+.social-links a{border-radius:13px;padding:11px 16px;background:#ffffff0c;border-color:#ffffff30;font-weight:600}
+footer p{margin:13px 0}
+@media(max-width:700px){main{padding:0 14px;margin:20px auto 40px}.top{gap:15px}nav{width:100%}nav a{font-size:13px;padding:8px 11px}.books{grid-template-columns:repeat(2,minmax(0,1fr))}.book{padding:13px}.action-grid{gap:9px}.action-card{font-size:14px}.hadith{padding:17px}.section-title{margin-top:27px}}
+@media(max-width:380px){.books{grid-template-columns:1fr}.brand{align-items:flex-start}.mark{width:44px;height:44px}}
+
 </style>
 </head>
 <body>
