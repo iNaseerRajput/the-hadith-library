@@ -50,6 +50,11 @@
       <div class="topline"><div><h2>Saved Hadiths</h2><div id="recordCount" class="small">Loading…</div></div><div class="toolbar"><input id="filterInput" type="search" placeholder="Filter by book or number"><button id="refreshButton" class="secondary" type="button">Refresh</button></div></div>
       <div id="records"><p class="muted">Loading records…</p></div>
     </div>
+    <div class="panel" style="margin-top:22px">
+      <div class="topline"><div><h2>Comment Moderation</h2><div id="commentCount" class="small">Loading comments…</div></div><button id="refreshComments" class="secondary" type="button">Refresh comments</button></div>
+      <p class="muted">Review visitor comments here. Only comments you approve will appear on the public website.</p>
+      <div id="commentRecords"><p class="muted">Loading comments…</p></div>
+    </div>
   </section>
 </main>
 <footer>Only approved administrators can manage content. Never add unverified or fabricated Hadith text.</footer>
@@ -76,6 +81,7 @@
     $('loginPanel').classList.add('hidden'); $('dashboard').classList.remove('hidden');
     $('adminEmail').textContent = session.user.email || '';
     await loadHadiths();
+    await loadComments();
   }
 
   $('loginForm').addEventListener('submit', async event => {
@@ -148,8 +154,38 @@
     if (error) { alert(error.message); return; }
     await loadHadiths();
   }
+  async function loadComments() {
+    $('commentRecords').innerHTML = '<p class="muted">Loading comments…</p>';
+    const {data,error} = await db.from('website_comments').select('id,display_name,comment,status,created_at').order('created_at',{ascending:false}).limit(200);
+    if (error) { $('commentRecords').textContent = error.message; $('commentCount').textContent = 'Could not load comments'; return; }
+    const rows = data || [], pending = rows.filter(row => row.status === 'pending').length;
+    $('commentCount').textContent = pending + ' pending · ' + rows.length + ' total (latest 200)';
+    if (!rows.length) { $('commentRecords').innerHTML = '<p class="muted">No visitor comments yet.</p>'; return; }
+    $('commentRecords').innerHTML = rows.map(row => `<article class="record">
+      <h3>${escapeHtml(row.display_name)} <span class="small">· ${escapeHtml(row.status)}</span></h3>
+      <p>${escapeHtml(row.comment)}</p><p class="small">${escapeHtml(new Date(row.created_at).toLocaleString())}</p>
+      <div class="actions">
+        ${row.status !== 'approved' ? `<button type="button" data-comment-approve="${escapeHtml(row.id)}">Approve & publish</button>` : ''}
+        ${row.status !== 'rejected' ? `<button type="button" class="secondary" data-comment-reject="${escapeHtml(row.id)}">Reject</button>` : ''}
+        <button type="button" class="danger" data-comment-delete="${escapeHtml(row.id)}">Delete</button>
+      </div></article>`).join('');
+    $('commentRecords').querySelectorAll('[data-comment-approve]').forEach(b=>b.addEventListener('click',()=>moderateComment(b.dataset.commentApprove,'approved')));
+    $('commentRecords').querySelectorAll('[data-comment-reject]').forEach(b=>b.addEventListener('click',()=>moderateComment(b.dataset.commentReject,'rejected')));
+    $('commentRecords').querySelectorAll('[data-comment-delete]').forEach(b=>b.addEventListener('click',()=>deleteComment(b.dataset.commentDelete)));
+  }
+  async function moderateComment(id,status) {
+    const {error}=await db.from('website_comments').update({status}).eq('id',id);
+    if(error){alert(error.message);return;} await loadComments();
+  }
+  async function deleteComment(id) {
+    if(!confirm('Delete this visitor comment permanently?'))return;
+    const {error}=await db.from('website_comments').delete().eq('id',id);
+    if(error){alert(error.message);return;} await loadComments();
+  }
+
   $('filterInput').addEventListener('input', renderRows);
   $('refreshButton').addEventListener('click', loadHadiths);
+  $('refreshComments').addEventListener('click', loadComments);
   db.auth.getSession().then(({data}) => checkAdminAndShow(data.session));
   db.auth.onAuthStateChange((_event, session) => { if (!session) { $('dashboard').classList.add('hidden'); $('loginPanel').classList.remove('hidden'); } });
 })();
