@@ -369,11 +369,27 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
 
   const chapter=row.chapter?`<p style="font-family:'Jameel Noori Nastaleeq',serif;font-size:23px;line-height:2.2;text-align:right;direction:rtl;unicode-bidi:plaintext;margin:0 0 20px;break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid">${escapeHtml(row.chapter)}</p>`:'';
 
+  const splitPdfBlocks=text=>{
+   const sentences=String(text||'').split(/(?<=[۔.!?؟])\\s+/).filter(Boolean);
+   const blocks=[];
+   for(const sentence of sentences){
+    let rest=sentence.trim();
+    while(rest.length>420){
+     let cut=rest.lastIndexOf(' ',420);
+     if(cut<180)cut=rest.indexOf(' ',420);
+     if(cut<0)break;
+     blocks.push(rest.slice(0,cut));
+     rest=rest.slice(cut+1).trim();
+    }
+    if(rest)blocks.push(rest);
+   }
+   return blocks;
+  };
   const content=data.sections.map(x=>{
    const isAr=x.lang==='ar',isUr=x.lang==='ur';
    const size=isAr?'30px':isUr?'27px':'15px';
    const family=isAr?"'Noorehuda',serif":isUr?"'Jameel Noori Nastaleeq',serif":"'Arial Black Local',Arial,sans-serif";
-   const textBlocks=isAr?[x.text]:isUr?x.text.split(/(?<=[۔!?؟])\\s+/).filter(Boolean):x.text.split(/(?<=[.!?])\\s+/).filter(Boolean);
+   const textBlocks=splitPdfBlocks(x.text);
    return `<section style="display:block;margin:18px 0;break-inside:auto;page-break-inside:auto;orphans:2;widows:2">
     <h2 style="font-family:'Arial Black Local',Arial,sans-serif;font-size:15px;line-height:1.5;color:#08745a;margin:0 0 10px">${x.label}</h2>
     ${textBlocks.map(part=>`<p class="pdf-sentence" lang="${x.lang}" dir="${x.dir}" style="font-family:${family};font-size:${size};line-height:${isAr?'2.5':isUr?'2.65':'1.75'};text-align:${x.dir==='rtl'?'right':'left'};direction:${x.dir};unicode-bidi:plaintext;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 ${isUr?'14px':'8px'};color:#17352f;break-inside:avoid;page-break-inside:avoid">${escapeHtml(part)}</p>`).join('')}
