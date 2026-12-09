@@ -352,13 +352,13 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
  async function downloadHadithPdf(row,format){
   if(typeof window.html2pdf!=='function')throw Error('PDF tool did not load. Refresh the page and try again.');
   const data=exportSections(row,format);if(!data.sections.length)throw Error('This Hadith does not contain the selected language text.');
-  const node=document.createElement('div');node.style.cssText='position:fixed;left:-10000px;top:0;width:760px;padding:34px 42px;background:#fff;color:#17352f;font-family:Arial,Tahoma,sans-serif;';
+  const node=document.createElement('div');node.style.cssText='position:fixed;left:0;top:0;width:760px;max-width:760px;padding:34px 42px;background:#fff;color:#17352f;font-family:Arial,Tahoma,sans-serif;z-index:2147483647;box-sizing:border-box;';
   const heading=`<h1 style="font-size:22px;color:#075440;text-align:center;border-bottom:2px solid #d7b56d;padding-bottom:14px;margin:0 0 18px">${escapeHtml(data.title)}</h1>`;
   const chapter=row.chapter?`<p style="font-size:15px;text-align:right;direction:rtl;margin:0 0 18px"><strong>باب:</strong> ${escapeHtml(row.chapter)}</p>`:'';
   const content=data.sections.map(x=>{const size=x.lang==='ar'?'25px':x.lang==='ur'?'21px':'16px';return `<section style="margin:20px 0"><h2 style="font-size:15px;color:#08745a;margin:0 0 9px">${x.label}</h2><p lang="${x.lang}" dir="${x.dir}" style="font-family:Arial,Tahoma,sans-serif;font-size:${size};line-height:2.05;text-align:${x.dir==='rtl'?'right':'left'};white-space:pre-wrap;overflow-wrap:anywhere;margin:0">${escapeHtml(x.text)}</p></section>`;}).join('');
   const meta=(row.reference||row.grade)?`<div style="border-top:1px solid #dce7df;padding-top:12px;margin-top:24px;font-size:14px;line-height:1.8;direction:rtl;text-align:right">${row.reference?escapeHtml(row.reference):''}${row.grade?'<br>'+escapeHtml(row.grade):''}</div>`:'';
   node.innerHTML=heading+chapter+content+meta;document.body.appendChild(node);
-  try{const name=`Hadith-${String(row.hadith_number||'record').replace(/[^a-z0-9_-]/gi,'-')}-${format}.pdf`;await window.html2pdf().set({margin:[10,10,12,10],filename:name,image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(node).save();}
+  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const name=`Hadith-${String(row.hadith_number||'record').replace(/[^a-z0-9_-]/gi,'-')}-${format}.pdf`;await window.html2pdf().set({margin:[10,10,12,10],filename:name,image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(node).save();}
   finally{node.remove();}
  }
  $('hadithList').addEventListener('click',async event=>{
