@@ -368,11 +368,11 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
   const chapter=row.chapter?`<p style="font-family:'Jameel Noori Nastaleeq',serif;font-size:23px;line-height:2.2;text-align:right;direction:rtl;unicode-bidi:plaintext;margin:0 0 20px">${escapeHtml(row.chapter)}</p>`:'';
   const content=data.sections.map(x=>{
    const isAr=x.lang==='ar',isUr=x.lang==='ur';
-   const size=isAr?'30px':isUr?'27px':'18px';
+   const size=isAr?'30px':isUr?'27px':'15px';
    const family=isAr?"'Qadree',serif":isUr?"'Jameel Noori Nastaleeq',serif":"'Arial Black Local',Arial,sans-serif";
-   return `<section style="display:block;margin:24px 0;break-inside:avoid;page-break-inside:avoid">
+   return `<section style="display:block;margin:18px 0;break-inside:auto;page-break-inside:auto">
     <h2 style="font-family:'Arial Black Local',Arial,sans-serif;font-size:15px;line-height:1.5;color:#08745a;margin:0 0 10px">${x.label}</h2>
-    <p lang="${x.lang}" dir="${x.dir}" style="font-family:${family};font-size:${size};line-height:2.35;text-align:${x.dir==='rtl'?'right':'left'};direction:${x.dir};unicode-bidi:plaintext;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#17352f">${escapeHtml(x.text)}</p>
+    <p lang="${x.lang}" dir="${x.dir}" style="font-family:${family};font-size:${size};line-height:${isAr?'2.25':isUr?'2.05':'1.75'};text-align:${x.dir==='rtl'?'right':'left'};direction:${x.dir};unicode-bidi:plaintext;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#17352f">${escapeHtml(x.text)}</p>
    </section>`;
   }).join('');
   const meta=(row.reference||row.grade)?`<div style="font-family:'Jameel Noori Nastaleeq',serif;border-top:1px solid #dce7df;padding-top:14px;margin-top:26px;font-size:22px;line-height:2.2;direction:rtl;text-align:right">${row.reference?escapeHtml(row.reference):''}${row.grade?'<div>'+escapeHtml(row.grade)+'</div>':''}</div>`:'';
@@ -384,7 +384,7 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
    if(document.fonts){
     fontChecks.push(document.fonts.load('27px "Jameel Noori Nastaleeq"'));
     fontChecks.push(document.fonts.load('30px "Qadree"'));
-    fontChecks.push(document.fonts.load('18px "Arial Black Local"'));
+    fontChecks.push(document.fonts.load('15px "Arial Black Local"'));
     await Promise.all(fontChecks);
     await document.fonts.ready;
     if(!document.fonts.check('27px "Jameel Noori Nastaleeq"'))console.warn('Jameel font did not report as ready.');
