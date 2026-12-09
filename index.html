@@ -373,9 +373,10 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
    const isAr=x.lang==='ar',isUr=x.lang==='ur';
    const size=isAr?'30px':isUr?'27px':'15px';
    const family=isAr?"'Noorehuda',serif":isUr?"'Jameel Noori Nastaleeq',serif":"'Arial Black Local',Arial,sans-serif";
+   const textBlocks=isAr||isUr?[x.text]:x.text.split(/(?<=[.!?])\\s+/).filter(Boolean);
    return `<section style="display:block;margin:18px 0;break-inside:auto;page-break-inside:auto;orphans:2;widows:2">
     <h2 style="font-family:'Arial Black Local',Arial,sans-serif;font-size:15px;line-height:1.5;color:#08745a;margin:0 0 10px">${x.label}</h2>
-    <p lang="${x.lang}" dir="${x.dir}" style="font-family:${family};font-size:${size};line-height:${isAr?'2.25':isUr?'2.05':'1.75'};text-align:${x.dir==='rtl'?'right':'left'};direction:${x.dir};unicode-bidi:plaintext;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#17352f">${escapeHtml(x.text)}</p>
+    ${textBlocks.map(part=>`<p class="pdf-sentence" lang="${x.lang}" dir="${x.dir}" style="font-family:${family};font-size:${size};line-height:${isAr?'2.25':isUr?'2.05':'1.75'};text-align:${x.dir==='rtl'?'right':'left'};direction:${x.dir};unicode-bidi:plaintext;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px;color:#17352f;break-inside:avoid;page-break-inside:avoid">${escapeHtml(part)}</p>`).join('')}
    </section>`;
   }).join('');
   const meta=row.grade?`<div style="font-family:'Jameel Noori Nastaleeq',serif;border-top:1px solid #dce7df;padding-top:14px;margin-top:26px;font-size:22px;line-height:2.2;direction:rtl;text-align:right">${escapeHtml(row.grade)}</div>`:'';
@@ -420,7 +421,7 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
      logging:false
     },
     jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},
-    pagebreak:{mode:['css','legacy']}
+    pagebreak:{mode:['css','legacy'],avoid:'.pdf-sentence'}
    }).from(node);
    await worker.toCanvas();
    await worker.toPdf().save();
