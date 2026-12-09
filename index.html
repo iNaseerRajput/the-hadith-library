@@ -6,6 +6,7 @@
 <meta name="description" content="The Hadith Library — search and study Prophetic Hadith with references.">
 <title>The Hadith Library | Prophetic Hadith</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
 <style>
 :root{--green:#006653;--deep:#064b3e;--paper:#f6f7f2;--ink:#17352f;--muted:#65756f;--line:#dce5df;--white:#fff;--gold:#e1c17a;--red:#a52d2d}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Arial,Helvetica,sans-serif}
@@ -182,6 +183,9 @@ header nav a[href="#home"]:hover{background:linear-gradient(135deg,#f0dba9,#d7b5
 /* Stronger navigation typography */
 header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,0,.12)}
 
+
+/* Hadith copy and PDF export tools */
+.hadith-export{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:16px 0 4px;padding:13px;background:#f4f8f5;border:1px solid #e0e9e3;border-radius:14px}.hadith-export label{font-size:13px;font-weight:750;color:#31584a}.hadith-export select{flex:1 1 230px;width:auto;min-width:190px;padding:10px 12px;font-size:14px}.hadith-export button{padding:10px 15px;font-size:14px}.hadith-export .export-copy{background:#edf5f0;color:#075b49;border:1px solid #d5e5da;box-shadow:none}.hadith-export .export-pdf{background:linear-gradient(135deg,#a52d2d,#7d2020)}.hadith-export-status{flex-basis:100%;min-height:18px;font-size:12px;color:#08745a}@media(max-width:560px){.hadith-export{align-items:stretch}.hadith-export label{flex-basis:100%}.hadith-export select,.hadith-export button{width:100%;flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -319,9 +323,54 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
    const book=row.reference?`<div class="meta-line" dir="rtl" lang="ur">${escapeHtml(row.reference)}</div>`:'';
    const chapterTitle=row.grade?`<div class="meta-line" dir="rtl" lang="ur">${escapeHtml(row.grade)}</div>`:(!row.reference&&row.chapter?`<div class="meta-line" dir="rtl" lang="ur">${escapeHtml(row.chapter)}</div>`:'');
    const details=`<details><summary>View full Hadith details</summary>${row.arabic?`<div class="arabic" dir="rtl" lang="ar">${escapeHtml(row.arabic)}</div>`:''}${row.english?`<p class="translation">${escapeHtml(row.english)}</p>`:''}${row.urdu?`<p class="translation" dir="rtl" lang="ur">${escapeHtml(row.urdu)}</p>`:''}${row.reference?`<p class="meta-line" dir="rtl" lang="ur">${escapeHtml(row.reference)}</p>`:''}${row.grade?`<p class="meta-line" dir="rtl" lang="ur">${escapeHtml(row.grade)}</p>`:(!row.reference&&row.chapter?`<p class="meta-line" dir="rtl" lang="ur">${escapeHtml(row.chapter)}</p>`:'')}</details>`;
-   return `<article class="hadith"><h3>${escapeHtml(title)}</h3>${arabic}${english}${urdu}<div class="meta">${book}${chapterTitle}</div>${details}</article>`;
+   const exportTools=`<div class="hadith-export"><label>Copy / Download format</label><select class="hadith-format" aria-label="Choose Hadith copy and PDF format"><option value="ar-ur">Arabic &amp; Urdu Translation</option><option value="ar-en">Arabic &amp; English Translation</option><option value="ar-only">Arabic Hadith Only</option><option value="ur-only">Urdu Translation Only</option><option value="en-only">English Translation Only</option><option value="complete" selected>Complete Hadith</option></select><button type="button" class="export-copy" data-export="copy" data-id="${escapeHtml(row.id)}">Copy</button><button type="button" class="export-pdf" data-export="pdf" data-id="${escapeHtml(row.id)}">Download PDF</button><span class="hadith-export-status" aria-live="polite"></span></div>`;
+   return `<article class="hadith" data-hadith-card="${escapeHtml(row.id)}"><h3>${escapeHtml(title)}</h3>${arabic}${english}${urdu}<div class="meta">${book}${chapterTitle}</div>${exportTools}${details}</article>`;
   }).join('');
  }
+
+
+ function exportSections(row,format){
+  const sections=[],add=(label,value,lang,dir)=>{if(value&&String(value).trim())sections.push({label,text:String(value),lang,dir});};
+  if(['ar-ur','ar-en','ar-only','complete'].includes(format))add('Arabic Hadith',row.arabic,'ar','rtl');
+  if(['ar-ur','ur-only','complete'].includes(format))add('Urdu Translation',row.urdu,'ur','rtl');
+  if(['ar-en','en-only','complete'].includes(format))add('English Translation',row.english,'en','ltr');
+  return {title:`${bookName(row.collection)} — Hadith ${row.hadith_number??'Not numbered'}`,sections};
+ }
+ function exportPlainText(row,format){
+  const data=exportSections(row,format),lines=[data.title];
+  if(row.chapter)lines.push(`Chapter: ${row.chapter}`);
+  data.sections.forEach(x=>lines.push('',x.label,x.text));
+  if(row.reference)lines.push('',`Reference: ${row.reference}`);
+  if(row.grade)lines.push(`Grade: ${row.grade}`);
+  return lines.join('\n');
+ }
+ async function copyHadith(row,format){
+  const value=exportPlainText(row,format);
+  if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);
+  else{const field=document.createElement('textarea');field.value=value;field.style.cssText='position:fixed;opacity:0';document.body.appendChild(field);field.select();const ok=document.execCommand('copy');field.remove();if(!ok)throw Error('Copy is not supported by this browser.');}
+ }
+ async function downloadHadithPdf(row,format){
+  if(typeof window.html2pdf!=='function')throw Error('PDF tool did not load. Refresh the page and try again.');
+  const data=exportSections(row,format);if(!data.sections.length)throw Error('This Hadith does not contain the selected language text.');
+  const node=document.createElement('div');node.style.cssText='position:fixed;left:-10000px;top:0;width:760px;padding:34px 42px;background:#fff;color:#17352f;font-family:Arial,Tahoma,sans-serif;';
+  const heading=`<h1 style="font-size:22px;color:#075440;text-align:center;border-bottom:2px solid #d7b56d;padding-bottom:14px;margin:0 0 18px">${escapeHtml(data.title)}</h1>`;
+  const chapter=row.chapter?`<p style="font-size:15px;text-align:right;direction:rtl;margin:0 0 18px"><strong>باب:</strong> ${escapeHtml(row.chapter)}</p>`:'';
+  const content=data.sections.map(x=>{const size=x.lang==='ar'?'25px':x.lang==='ur'?'21px':'16px';return `<section style="margin:20px 0"><h2 style="font-size:15px;color:#08745a;margin:0 0 9px">${x.label}</h2><p lang="${x.lang}" dir="${x.dir}" style="font-family:Arial,Tahoma,sans-serif;font-size:${size};line-height:2.05;text-align:${x.dir==='rtl'?'right':'left'};white-space:pre-wrap;overflow-wrap:anywhere;margin:0">${escapeHtml(x.text)}</p></section>`;}).join('');
+  const meta=(row.reference||row.grade)?`<div style="border-top:1px solid #dce7df;padding-top:12px;margin-top:24px;font-size:14px;line-height:1.8;direction:rtl;text-align:right">${row.reference?escapeHtml(row.reference):''}${row.grade?'<br>'+escapeHtml(row.grade):''}</div>`:'';
+  node.innerHTML=heading+chapter+content+meta;document.body.appendChild(node);
+  try{const name=`Hadith-${String(row.hadith_number||'record').replace(/[^a-z0-9_-]/gi,'-')}-${format}.pdf`;await window.html2pdf().set({margin:[10,10,12,10],filename:name,image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(node).save();}
+  finally{node.remove();}
+ }
+ $('hadithList').addEventListener('click',async event=>{
+  const button=event.target.closest('[data-export]');if(!button)return;
+  const card=button.closest('[data-hadith-card]'),status=card?.querySelector('.hadith-export-status');
+  const row=state.allRows.find(item=>String(item.id)===button.dataset.id);if(!row||!card)return;
+  const format=card.querySelector('.hadith-format')?.value||'complete',original=button.textContent;
+  button.disabled=true;button.textContent=button.dataset.export==='copy'?'Copying…':'Preparing PDF…';if(status)status.textContent='';
+  try{if(button.dataset.export==='copy'){await copyHadith(row,format);if(status)status.textContent='Copied successfully.';}else{await downloadHadithPdf(row,format);if(status)status.textContent='PDF downloaded successfully.';}}
+  catch(error){console.error('Hadith export failed:',error);if(status)status.textContent=error.message||'Could not complete this action.';}
+  finally{button.disabled=false;button.textContent=original;}
+ });
 
  async function loadApprovedComments() {
   const target=$('publicComments');
