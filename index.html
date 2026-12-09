@@ -354,20 +354,75 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
  }
  async function downloadHadithPdf(row,format){
   if(typeof window.html2pdf!=='function')throw Error('PDF tool did not load. Refresh the page and try again.');
-  const data=exportSections(row,format);if(!data.sections.length)throw Error('This Hadith does not contain the selected language text.');
-  const node=document.createElement('div');node.id='hadith-pdf-render';node.style.cssText='position:absolute;left:0;top:0;width:760px;max-width:760px;padding:38px 46px;background:#fff;color:#17352f;font-family:"Arial Black Local",Arial,sans-serif;box-sizing:border-box;z-index:2147483000;direction:ltr;';
-  const heading=`<h1 style="font-family:'Arial Black Local',Arial,sans-serif;font-size:22px;color:#075440;text-align:center;border-bottom:2px solid #d7b56d;padding-bottom:14px;margin:0 0 18px">${escapeHtml(data.title)}</h1>`;
-  const chapter=row.chapter?`<p style="font-family:'Jameel Noori Nastaleeq',serif;font-size:22px;line-height:2.1;text-align:right;direction:rtl;unicode-bidi:plaintext;margin:0 0 18px"><strong>باب:</strong> ${escapeHtml(row.chapter)}</p>`:'';
-  const content=data.sections.map(x=>{const isAr=x.lang==='ar',isUr=x.lang==='ur';const size=isAr?'28px':isUr?'25px':'17px';const family=isAr?"'Qadree',serif":isUr?"'Jameel Noori Nastaleeq',serif":"'Arial Black Local',Arial,sans-serif";return `<section style="margin:22px 0;break-inside:avoid;page-break-inside:avoid"><h2 style="font-family:'Arial Black Local',Arial,sans-serif;font-size:15px;color:#08745a;margin:0 0 9px">${x.label}</h2><p lang="${x.lang}" dir="${x.dir}" style="font-family:${family};font-size:${size};line-height:2.25;text-align:${x.dir==='rtl'?'right':'left'};direction:${x.dir};unicode-bidi:plaintext;white-space:pre-wrap;overflow-wrap:anywhere;margin:0">${escapeHtml(x.text)}</p></section>`;}).join('');
-  const meta=(row.reference||row.grade)?`<div style="font-family:'Jameel Noori Nastaleeq',serif;border-top:1px solid #dce7df;padding-top:12px;margin-top:24px;font-size:20px;line-height:2.1;direction:rtl;text-align:right">${row.reference?escapeHtml(row.reference):''}${row.grade?'<br>'+escapeHtml(row.grade):''}</div>`:'';
-  node.innerHTML=heading+chapter+content+meta;document.body.appendChild(node);
+  const data=exportSections(row,format);
+  if(!data.sections.length)throw Error('This Hadith does not contain the selected language text.');
+
+  // Render at a fixed desktop-sized canvas so PDF capture is not affected by
+  // the visitor's screen width or current scroll position.
+  const node=document.createElement('div');
+  node.id='hadith-pdf-render';
+  node.setAttribute('dir','ltr');
+  node.style.cssText='position:absolute;left:0;top:0;width:794px;min-width:794px;max-width:794px;padding:42px 48px;background:#ffffff;color:#17352f;font-family:Arial,sans-serif;box-sizing:border-box;display:block;visibility:visible;opacity:1;z-index:2147483000;overflow:visible;';
+
+  const heading=`<h1 style="font-family:'Arial Black Local',Arial,sans-serif;font-size:22px;line-height:1.45;color:#075440;text-align:center;border-bottom:2px solid #d7b56d;padding-bottom:14px;margin:0 0 22px">${escapeHtml(data.title)}</h1>`;
+  const chapter=row.chapter?`<p style="font-family:'Jameel Noori Nastaleeq',serif;font-size:23px;line-height:2.2;text-align:right;direction:rtl;unicode-bidi:plaintext;margin:0 0 20px">${escapeHtml(row.chapter)}</p>`:'';
+  const content=data.sections.map(x=>{
+   const isAr=x.lang==='ar',isUr=x.lang==='ur';
+   const size=isAr?'30px':isUr?'27px':'18px';
+   const family=isAr?"'Qadree',serif":isUr?"'Jameel Noori Nastaleeq',serif":"'Arial Black Local',Arial,sans-serif";
+   return `<section style="display:block;margin:24px 0;break-inside:avoid;page-break-inside:avoid">
+    <h2 style="font-family:'Arial Black Local',Arial,sans-serif;font-size:15px;line-height:1.5;color:#08745a;margin:0 0 10px">${x.label}</h2>
+    <p lang="${x.lang}" dir="${x.dir}" style="font-family:${family};font-size:${size};line-height:2.35;text-align:${x.dir==='rtl'?'right':'left'};direction:${x.dir};unicode-bidi:plaintext;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#17352f">${escapeHtml(x.text)}</p>
+   </section>`;
+  }).join('');
+  const meta=(row.reference||row.grade)?`<div style="font-family:'Jameel Noori Nastaleeq',serif;border-top:1px solid #dce7df;padding-top:14px;margin-top:26px;font-size:22px;line-height:2.2;direction:rtl;text-align:right">${row.reference?escapeHtml(row.reference):''}${row.grade?'<div>'+escapeHtml(row.grade)+'</div>':''}</div>`:'';
+  node.innerHTML=heading+chapter+content+meta;
+  document.body.appendChild(node);
+
   try{
-   if(document.fonts){await Promise.all([document.fonts.load('25px "Jameel Noori Nastaleeq"'),document.fonts.load('28px "Qadree"'),document.fonts.load('17px "Arial Black Local"')]);await document.fonts.ready;}
+   const fontChecks=[];
+   if(document.fonts){
+    fontChecks.push(document.fonts.load('27px "Jameel Noori Nastaleeq"'));
+    fontChecks.push(document.fonts.load('30px "Qadree"'));
+    fontChecks.push(document.fonts.load('18px "Arial Black Local"'));
+    await Promise.all(fontChecks);
+    await document.fonts.ready;
+    if(!document.fonts.check('27px "Jameel Noori Nastaleeq"'))console.warn('Jameel font did not report as ready.');
+    if(!document.fonts.check('30px "Qadree"'))console.warn('Qadree font did not report as ready.');
+   }
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-   if(node.scrollHeight<80||node.scrollWidth<200)throw Error('Hadith content could not be prepared for PDF.');
+   const width=Math.max(794,node.scrollWidth);
+   const height=Math.max(400,node.scrollHeight);
+   if(width<300||height<200||!node.textContent.trim())throw Error('Hadith content could not be prepared for PDF.');
+
    const name=`Hadith-${String(row.hadith_number||'record').replace(/[^a-z0-9_-]/gi,'-')}-${format}.pdf`;
-   await window.html2pdf().set({margin:[10,10,12,10],filename:name,image:{type:'jpeg',quality:1},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',scrollX:0,scrollY:0,logging:false},jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},pagebreak:{mode:['css','legacy']}}).from(node).save();
-  } finally{node.remove();}
+   const worker=window.html2pdf().set({
+    margin:[10,10,12,10],
+    filename:name,
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{
+     scale:2,
+     useCORS:true,
+     allowTaint:false,
+     backgroundColor:'#ffffff',
+     scrollX:0,
+     scrollY:0,
+     x:0,
+     y:0,
+     width,
+     height,
+     windowWidth:width,
+     windowHeight:height,
+     logging:false
+    },
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},
+    pagebreak:{mode:['css','legacy']}
+   }).from(node);
+   await worker.toCanvas();
+   await worker.toPdf().save();
+  } finally{
+   node.remove();
+  }
  }
  $('hadithList').addEventListener('click',async event=>{
   const button=event.target.closest('[data-export]');if(!button)return;
