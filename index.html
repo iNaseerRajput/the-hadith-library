@@ -397,7 +397,9 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
   }).join('');
   const meta=row.grade?`<div style="font-family:'Jameel Noori Nastaleeq',serif;border-top:1px solid #dce7df;padding-top:14px;margin-top:26px;font-size:22px;line-height:2.2;direction:rtl;text-align:right">${escapeHtml(row.grade)}</div>`:'';
 
-  node.innerHTML=heading+reference+chapter+content+meta;
+  node.style.position='relative';
+  node.style.isolation='isolate';
+  node.innerHTML='<div class="pdf-content-layer" style="position:relative;z-index:1">'+heading+reference+chapter+content+meta+'</div>';
   document.body.appendChild(node);
 
   try{
@@ -415,6 +417,20 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
    const width=Math.max(794,node.scrollWidth);
    const height=Math.max(400,node.scrollHeight);
    if(width<300||height<200||!node.textContent.trim())throw Error('Hadith content could not be prepared for PDF.');
+
+   // Add a separate watermark layer BEHIND the Hadith text, repeated at each A4 page center.
+   const watermarkLayer=document.createElement('div');
+   watermarkLayer.setAttribute('aria-hidden','true');
+   watermarkLayer.style.cssText='position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;';
+   const pageContentHeight=width*(277/190);
+   const watermarkCount=Math.max(1,Math.ceil(height/pageContentHeight));
+   for(let page=0;page<watermarkCount;page++){
+    const mark=document.createElement('div');
+    mark.textContent='Naseer Rajput';
+    mark.style.cssText='position:absolute;left:0;width:100%;height:0;top:'+(page*pageContentHeight+pageContentHeight/2)+'px;text-align:center;white-space:nowrap;font-family:Arial,sans-serif;font-size:46px;font-weight:700;letter-spacing:1px;color:rgba(150,150,150,.18);transform:rotate(-35deg);transform-origin:center center;';
+    watermarkLayer.appendChild(mark);
+   }
+   node.insertBefore(watermarkLayer,node.firstChild);
 
    const name=`Hadith-${String(row.hadith_number||'record').replace(/[^a-z0-9_-]/gi,'-')}-${format}.pdf`;
    const worker=window.html2pdf().set({
@@ -440,22 +456,9 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
     pagebreak:{mode:['css','legacy'],avoid:'.pdf-sentence'}
    }).from(node);
    await worker.toCanvas();
-   // Place a large, light-gray diagonal watermark at the exact center of every PDF page.
+   // The watermark is already part of the captured page background, beneath all Hadith text.
    await worker.toPdf();
    const pdf = await worker.get('pdf');
-   const pageCount = pdf.internal.getNumberOfPages();
-   pdf.setFont('helvetica', 'bold');
-   pdf.setFontSize(42);
-   pdf.setTextColor(165, 165, 165);
-   for (let page = 1; page <= pageCount; page++) {
-    pdf.setPage(page);
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    pdf.text('Naseer Rajput', pageWidth / 2, pageHeight / 2, {
-     align: 'center',
-     angle: 45
-    });
-   }
    pdf.save(name);
   } finally{
    node.remove();
