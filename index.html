@@ -440,26 +440,23 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
     pagebreak:{mode:['css','legacy'],avoid:'.pdf-sentence'}
    }).from(node);
    await worker.toCanvas();
-   // Add a light gray diagonal watermark to every A4 PDF page.
-   const pdfCanvas = await worker.get('canvas');
-   const pdfContext = pdfCanvas.getContext('2d');
-   const pageHeightPx = pdfCanvas.width * (275 / 190); // A4 page area after the configured margins
-   const pageCount = Math.ceil(pdfCanvas.height / pageHeightPx);
-   pdfContext.save();
-   pdfContext.font = 'bold 52px Arial, sans-serif';
-   pdfContext.fillStyle = 'rgba(128,128,128,0.30)';
-   pdfContext.textAlign = 'center';
-   pdfContext.textBaseline = 'middle';
-   for (let page = 0; page < pageCount; page++) {
-    const centerY = page * pageHeightPx + pageHeightPx / 2;
-    pdfContext.save();
-    pdfContext.translate(pdfCanvas.width / 2, centerY);
-    pdfContext.rotate(-Math.PI / 4);
-    pdfContext.fillText('Naseer Rajput', 0, 0);
-    pdfContext.restore();
+   // Place a large, light-gray diagonal watermark at the exact center of every PDF page.
+   await worker.toPdf();
+   const pdf = await worker.get('pdf');
+   const pageCount = pdf.internal.getNumberOfPages();
+   pdf.setFont('helvetica', 'bold');
+   pdf.setFontSize(42);
+   pdf.setTextColor(165, 165, 165);
+   for (let page = 1; page <= pageCount; page++) {
+    pdf.setPage(page);
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    pdf.text('Naseer Rajput', pageWidth / 2, pageHeight / 2, {
+     align: 'center',
+     angle: 45
+    });
    }
-   pdfContext.restore();
-   await worker.toPdf().save();
+   pdf.save(name);
   } finally{
    node.remove();
   }
