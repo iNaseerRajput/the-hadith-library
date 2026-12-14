@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Admin Login | The Hadith Library</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/hadith-library-3d-logo.png.jpg">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root{--green:#006653;--deep:#064b3e;--paper:#f6f7f2;--ink:#17352f;--muted:#65756f;--line:#dce5df;--white:#fff;--red:#a52d2d}
@@ -18,7 +19,13 @@
 /* Professional admin dashboard refresh */
 :root{--green:#08745a;--deep:#073d32;--paper:#f4f7f3;--ink:#18352e;--muted:#687b73;--line:#dce7df}
 body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 50% -15%,#e3efe7 0,transparent 55%),var(--paper)}
-header{background:linear-gradient(118deg,#062f28,#075744 58%,#0c8061);padding:24px max(20px,calc((100% - 1120px)/2));box-shadow:0 8px 28px #062f2826}
+header{background:linear-gradient(118deg,#062f28,#075744 58%,#0c8061);padding:18px max(20px,calc((100% - 1120px)/2));box-shadow:0 8px 28px #062f2826}
+    .admin-brand{display:flex;align-items:center;gap:15px;min-width:0}.admin-brand img{width:92px;height:92px;object-fit:contain;border-radius:12px;filter:drop-shadow(0 4px 12px #001b15aa)}.admin-brand-copy{min-width:0}
+    .admin-loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(4,39,32,.97);color:#f4d58b;transition:opacity .35s ease,visibility .35s ease}
+    .admin-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}.admin-loader img{width:clamp(150px,34vw,220px);aspect-ratio:1;object-fit:contain;border-radius:50%;filter:drop-shadow(0 12px 28px #0009);animation:admin-logo-spin 20s linear infinite}
+    .admin-loader strong{font-size:clamp(18px,3vw,23px);letter-spacing:.5px}.admin-loader span{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#e5efe9}
+    @keyframes admin-logo-spin{from{transform:perspective(850px) rotateY(0deg)}to{transform:perspective(850px) rotateY(360deg)}}
+    @media(prefers-reduced-motion:reduce){.admin-loader img{animation:none}}
 header h1{font-size:clamp(22px,3vw,29px);letter-spacing:-.6px}
 header a{border-radius:12px;padding:10px 15px;font-weight:600}
 main{max-width:1120px;margin:34px auto 55px}
@@ -34,12 +41,13 @@ button:hover{transform:translateY(-1px);filter:brightness(1.05)}
 .record{border-radius:15px;padding:18px;border-color:#e0e9e3;background:linear-gradient(135deg,#fff,#fbfdfb)}
 .message{border-radius:12px}
 footer{padding:32px 12px}
-@media(max-width:650px){main{margin:20px auto 40px;padding:0 14px}.panel{padding:19px}header{padding:20px}}
+@media(max-width:650px){main{margin:20px auto 40px;padding:0 14px}.panel{padding:19px}header{padding:16px 14px}.admin-brand img{width:68px;height:68px}.admin-brand{gap:10px}}
 
 </style>
 </head>
 <body>
-<header><div><h1>The Hadith Library — Admin</h1><p>Secure content management</p></div><a href="./">View public website</a></header>
+<div id="adminLoader" class="admin-loader" role="status" aria-live="polite"><img src="assets/images/hadith-library-3d-logo.png.jpg" alt="The Hadith Library 3D logo"><strong>The Hadith Library</strong><span>Loading Admin…</span></div>
+<header><div class="admin-brand"><img src="assets/images/hadith-library-3d-logo.png.jpg" alt="The Hadith Library 3D logo"><div class="admin-brand-copy"><h1>The Hadith Library — Admin</h1><p>Secure content management</p></div></div><a href="./">View public website</a></header>
 <main>
   <section id="loginPanel" class="panel narrow">
     <h2>Admin Login</h2><p class="muted">Sign in with the administrator account registered in Supabase.</p>
@@ -83,6 +91,7 @@ footer{padding:32px 12px}
 <script>
 (() => {
   'use strict';
+  window.addEventListener('load', () => { const loader = document.getElementById('adminLoader'); if (loader) loader.classList.add('is-hidden'); });
   const SUPABASE_URL = 'https://bprlvxozvrpkmqavtcgm.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_AP57pTcBOeoHKO3ec9c23w_KlzyrMdh';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
