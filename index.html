@@ -211,7 +211,15 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
 .gate-form.hidden{display:none!important}.gate-form h2{font-size:21px;color:#064b3e;margin:0 0 12px}.gate-form label{display:block;font-weight:700;font-size:13px;margin:12px 0 6px;color:#294b40}.gate-form input{width:100%;min-width:0;padding:12px;border:1px solid #cfddd4;border-radius:10px;font:inherit}.gate-form input:focus{outline:0;border-color:#087b60;box-shadow:0 0 0 3px #087b6018}.gate-form small{display:block;color:#65756f;font-size:11px;margin-top:4px}.gate-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.gate-wide{grid-column:1/-1}.gate-form>button[type=submit]{width:100%;margin-top:16px;padding:13px;border:0;border-radius:11px;background:linear-gradient(120deg,#006653,#087b60);color:white;font-weight:700;font-size:16px}.gate-form button:disabled{opacity:.55;cursor:not-allowed}.gate-switch{text-align:center;color:#65756f;font-size:13px;margin:14px 0 0}.gate-switch button{border:0;background:none;color:#006653;text-decoration:underline;font:inherit;font-weight:700;cursor:pointer;padding:0}.gate-captcha{margin-top:16px;padding:13px;border:1px dashed #cbd9d1;border-radius:11px;color:#294b40;font-size:13px}.gate-captcha p{margin:6px 0 0;color:#8a5a20}.gate-message{margin-top:14px;padding:11px;border-radius:10px;background:#edf5f0;color:#075b49;white-space:pre-wrap;font-size:13px}.gate-message:empty{display:none}.gate-message.error{background:#fff0f0;color:#a52d2d}.gate-footnote{text-align:center;color:#65756f;font-size:12px;margin:16px 0 0}
 #signOutButton{cursor:pointer;background:#ffffff16;color:white;border:1px solid #ffffff66;border-radius:24px;padding:8px 14px;font:inherit;font-size:14px}
 @media(max-width:560px){.member-gate{padding:10px}.member-gate-card{max-height:calc(100vh - 20px);border-radius:16px;padding:18px}.gate-brand img{width:58px;height:58px}.gate-grid{grid-template-columns:1fr}.gate-wide{grid-column:auto}}
-\n</style>
+\n
+.social-divider{display:flex;align-items:center;gap:12px;margin:18px 0 12px;color:#83928b;font-size:10px;font-weight:800;letter-spacing:1.2px}.social-divider:before,.social-divider:after{content:"";height:1px;flex:1;background:#e1e9e3}
+.social-login-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.social-login{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;padding:10px 12px;border:1px solid #d8e2dc;border-radius:11px;background:#fff;color:#263c34;font:600 13px Inter,"Segoe UI",Arial,sans-serif;cursor:pointer}
+.social-login:hover{background:#f8fbf8;border-color:#a9c6b5}.social-login:disabled{opacity:.6;cursor:wait}
+.google-mark{font-weight:900;font-size:19px;color:#4285f4}.facebook-mark{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:#1877f2;color:#fff;font:bold 17px Arial}
+@media(max-width:440px){.social-login-buttons{grid-template-columns:1fr}}
+
+</style>
 </head>
 <body class="auth-locked">
 
@@ -224,6 +232,11 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
    <h2>Welcome Back</h2><label for="memberLoginEmail">Email</label><input id="memberLoginEmail" type="email" autocomplete="email" required>
    <label for="memberLoginPassword">Password</label><input id="memberLoginPassword" type="password" autocomplete="current-password" required>
    <button type="submit" id="memberLoginButton">Sign In</button>
+   <div class="social-divider"><span>OR CONTINUE WITH</span></div>
+   <div class="social-login-buttons">
+    <button type="button" class="social-login google-login" id="googleSignInButton"><span class="google-mark">G</span> Continue with Google</button>
+    <button type="button" class="social-login facebook-login" id="facebookSignInButton"><span class="facebook-mark">f</span> Continue with Facebook</button>
+   </div>
    <p class="gate-switch">New here? <button type="button" id="switchToSignUp">Create a free account</button></p>
   </form>
   <form id="memberSignUp" class="gate-form hidden">
@@ -238,6 +251,11 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
    </div>
    <div class="gate-captcha"><strong>CAPTCHA verification</strong><div id="turnstileWidget"></div><p id="captchaSetupNote">CAPTCHA is being configured. Registration will open after verification is connected.</p></div>
    <button type="submit" id="memberSignUpButton" disabled>Sign Up</button>
+   <div class="social-divider"><span>OR SIGN UP WITH</span></div>
+   <div class="social-login-buttons">
+    <button type="button" class="social-login google-login" id="googleSignUpButton"><span class="google-mark">G</span> Sign Up with Google</button>
+    <button type="button" class="social-login facebook-login" id="facebookSignUpButton"><span class="facebook-mark">f</span> Sign Up with Facebook</button>
+   </div>
    <p class="gate-switch">Already have an account? <button type="button" id="switchToSignIn">Sign In</button></p>
   </form>
   <div id="memberGateMessage" class="gate-message" role="status" aria-live="polite"></div>
@@ -643,7 +661,26 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
  $('prevPage').addEventListener('click',()=>{if(state.page>1){state.page--;renderHadiths();}});
  $('nextPage').addEventListener('click',()=>{if(state.page*PAGE_SIZE<state.filteredRows.length){state.page++;renderHadiths();}});
  const siteLoader=$('siteLoader');
- async function activateApprovedMember(session){
+ async 
+async function signInWithSocialProvider(provider){
+  const buttons=['googleSignInButton','facebookSignInButton','googleSignUpButton','facebookSignUpButton'].map(id=>$(id)).filter(Boolean);
+  buttons.forEach(button=>button.disabled=true);
+  $('memberGateMessage').textContent='Connecting to '+(provider==='google'?'Google':'Facebook')+'…';
+  $('memberGateMessage').className='gate-message';
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await db.auth.signInWithOAuth({provider,options:{redirectTo}});
+  if(error){
+    $('memberGateMessage').textContent=error.message;
+    $('memberGateMessage').className='gate-message error';
+    buttons.forEach(button=>button.disabled=false);
+  }
+}
+$('googleSignInButton').addEventListener('click',()=>signInWithSocialProvider('google'));
+$('facebookSignInButton').addEventListener('click',()=>signInWithSocialProvider('facebook'));
+$('googleSignUpButton').addEventListener('click',()=>signInWithSocialProvider('google'));
+$('facebookSignUpButton').addEventListener('click',()=>signInWithSocialProvider('facebook'));
+
+function activateApprovedMember(session){
   currentUser=session.user;
   const {data:profile,error}=await db.from('member_profiles').select('first_name,last_name,username,status').eq('user_id',session.user.id).maybeSingle();
   if(error){await db.auth.signOut();lockMemberGate('We could not verify your membership. Please try again.',true);return;}
