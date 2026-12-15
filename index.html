@@ -680,10 +680,12 @@ $('googleSignUpButton').addEventListener('click',()=>signInWithSocialProvider('g
 $('facebookSignUpButton').addEventListener('click',()=>signInWithSocialProvider('facebook'));
 
 async function activateApprovedMember(session){
+  if(!session?.user){lockMemberGate('Sign-in could not be completed. Please try again.',true);return;}
   currentUser=session.user;
-  const {data:profile,error}=await db.from('member_profiles').select('first_name,last_name,username,status').eq('user_id',session.user.id).maybeSingle();
-  if(error){await db.auth.signOut();lockMemberGate('We could not verify your membership. Please try again.',true);return;}
-  memberProfile=profile;
+  // Approval is disabled. A valid Supabase session is enough for website access.
+  // Profile data is optional and must never sign the user out.
+  const {data:profile}=await db.from('member_profiles').select('first_name,last_name,username').eq('user_id',session.user.id).maybeSingle();
+  memberProfile=profile||null;
   document.body.classList.remove('auth-locked');
   $('memberGate').style.display='none';
   $('signOutButton').style.display='inline-block';
