@@ -683,11 +683,6 @@ async function activateApprovedMember(session){
   currentUser=session.user;
   const {data:profile,error}=await db.from('member_profiles').select('first_name,last_name,username,status').eq('user_id',session.user.id).maybeSingle();
   if(error){await db.auth.signOut();lockMemberGate('We could not verify your membership. Please try again.',true);return;}
-  if(profile?.status!=='approved'){
-    await db.auth.signOut();
-    const message=profile?.status==='rejected'?'Your registration was not approved. Please contact the website administrator.':'Your account is waiting for administrator approval. Please try again after approval.';
-    lockMemberGate(message,false);return;
-  }
   memberProfile=profile;
   document.body.classList.remove('auth-locked');
   $('memberGate').style.display='none';
@@ -761,7 +756,7 @@ $('memberSignUp').addEventListener('submit',async event=>{
   if(error){$('memberGateMessage').textContent=error.message;$('memberGateMessage').className='gate-message error';return;}
   $('memberSignUp').reset();
   if(data.session) await db.auth.signOut();
-  $('memberGateMessage').textContent='Your free account has been created. Please verify your email if requested. Your membership is now Pending Approval. You can sign in after email verification; access will begin once the administrator approves your account.';
+  $('memberGateMessage').textContent='Your free account has been created. Please verify your email if requested. After email verification, you can sign in and access the website immediately. No administrator approval is required.';
   $('memberGateMessage').className='gate-message';
   showGateForm('signin');
 });
