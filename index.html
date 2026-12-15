@@ -219,6 +219,25 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
 .google-mark{font-weight:900;font-size:19px;color:#4285f4}.facebook-mark{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:#1877f2;color:#fff;font:bold 17px Arial}
 @media(max-width:440px){.social-login-buttons{grid-template-columns:1fr}}
 
+
+/* Official-style Google and Facebook sign-in colours */
+.social-login.google-login{
+ background:#fff!important;color:#3c4043!important;border:1px solid #dadce0!important;
+ box-shadow:0 2px 5px rgba(60,64,67,.16)!important;font-weight:700;
+}
+.social-login.google-login:hover{background:#f8faff!important;border-color:#a8c7fa!important;box-shadow:0 3px 8px rgba(60,64,67,.22)!important}
+.social-login.google-login .google-mark{
+ font-size:21px;font-weight:900;
+ background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75% 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.social-login.facebook-login{
+ background:#1877f2!important;color:#fff!important;border:1px solid #1877f2!important;
+ box-shadow:0 3px 8px rgba(24,119,242,.24)!important;font-weight:700;
+}
+.social-login.facebook-login:hover{background:#0866ff!important;border-color:#0866ff!important;box-shadow:0 5px 12px rgba(24,119,242,.32)!important}
+.social-login.facebook-login .facebook-mark{background:#fff!important;color:#1877f2!important}
+.social-login:focus-visible{outline:3px solid #e7ca83;outline-offset:3px}
 </style>
 </head>
 <body class="auth-locked">
