@@ -334,7 +334,9 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
  const PAGE_SIZE = 20;
  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
  const $ = id => document.getElementById(id);
- const state = {allRows:[], filteredRows:[], selected:'all', page:1};\n let currentUser=null;\n let memberProfile=null;
+ const state = {allRows:[], filteredRows:[], selected:'all', page:1};
+ let currentUser=null;
+ let memberProfile=null;
  const knownBooks = [
   ['bukhari','Sahih al-Bukhari'],['muslim','Sahih Muslim'],['abudawud','Sunan Abi Dawud'],['tirmidhi','Jami at-Tirmidhi'],['nasai','Sunan an-Nasai'],['ibnmajah','Sunan Ibn Majah'],['malik','Muwatta Malik'],['ahmad','Musnad Ahmad'],['darimi','Sunan al-Darimi'],['ibnkhuzayma','Sahih Ibn Khuzaymah'],['ibnhibban','Sahih Ibn Hibban'],['hakim','Al-Mustadrak'],['abdurrazzaq','Musannaf Abd al-Razzaq'],['ibnabishayba','Musannaf Ibn Abi Shaybah'],['daraqutni','Sunan al-Daraqutni'],['bayhaqi','Sunan al-Bayhaqi'],['nawawi40','Forty Hadith of al-Nawawi'],['shamail','Shamail al-Tirmidhi'],['riyadussalihin','Riyad as-Salihin'],['mishkat','Mishkat al-Masabih'],['bulugh','Bulugh al-Maram'],['adab','Al-Adab al-Mufrad'],['hisn','Hisn al-Muslim'],['virtues','Virtues and Merits']
  ];
