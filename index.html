@@ -201,11 +201,50 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
 @keyframes loader-globe-spin{from{transform:perspective(850px) rotateY(0deg)}to{transform:perspective(850px) rotateY(360deg)}}
 @media(prefers-reduced-motion:reduce){.loader-emblem{animation:none}}
 
-</style>
-</head>
-<body>
 
-<div id="siteLoader" class="site-loader" role="status" aria-live="polite" aria-label="Loading The Hadith Library">
+/* Free member sign-in and approval gate */
+body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:none!important}
+.member-gate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#e4efe8,#f6f7f2 65%);overflow:auto}
+.member-gate-card{width:min(100%,650px);max-height:calc(100vh - 44px);overflow:auto;background:#fff;border:1px solid #dce5df;border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 24px 70px #123c2b20}
+.gate-brand{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px;text-align:left}.gate-brand img{width:74px;height:74px;object-fit:contain}.gate-brand h1{font-size:clamp(21px,4vw,27px);color:#064b3e;margin:0}.gate-brand p{margin:3px 0;color:#65756f;font-size:13px}
+.gate-tabs{display:flex;gap:8px;padding:5px;background:#f0f5f1;border-radius:13px;margin-bottom:22px}.gate-tab{flex:1;border:0;border-radius:10px;padding:11px;background:transparent;color:#31594d;font-weight:700}.gate-tab.active{background:#006653;color:#fff;box-shadow:0 4px 12px #00665322}
+.gate-form h2{font-size:21px;color:#064b3e;margin:0 0 12px}.gate-form label{display:block;font-weight:700;font-size:13px;margin:12px 0 6px;color:#294b40}.gate-form input{width:100%;min-width:0;padding:12px;border:1px solid #cfddd4;border-radius:10px;font:inherit}.gate-form input:focus{outline:0;border-color:#087b60;box-shadow:0 0 0 3px #087b6018}.gate-form small{display:block;color:#65756f;font-size:11px;margin-top:4px}.gate-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.gate-wide{grid-column:1/-1}.gate-form>button[type=submit]{width:100%;margin-top:16px;padding:13px;border:0;border-radius:11px;background:linear-gradient(120deg,#006653,#087b60);color:white;font-weight:700;font-size:16px}.gate-form button:disabled{opacity:.55;cursor:not-allowed}.gate-switch{text-align:center;color:#65756f;font-size:13px;margin:14px 0 0}.gate-switch button{border:0;background:none;color:#006653;text-decoration:underline;font:inherit;font-weight:700;cursor:pointer;padding:0}.gate-captcha{margin-top:16px;padding:13px;border:1px dashed #cbd9d1;border-radius:11px;color:#294b40;font-size:13px}.gate-captcha p{margin:6px 0 0;color:#8a5a20}.gate-message{margin-top:14px;padding:11px;border-radius:10px;background:#edf5f0;color:#075b49;white-space:pre-wrap;font-size:13px}.gate-message:empty{display:none}.gate-message.error{background:#fff0f0;color:#a52d2d}.gate-footnote{text-align:center;color:#65756f;font-size:12px;margin:16px 0 0}
+#signOutButton{cursor:pointer;background:#ffffff16;color:white;border:1px solid #ffffff66;border-radius:24px;padding:8px 14px;font:inherit;font-size:14px}
+@media(max-width:560px){.member-gate{padding:10px}.member-gate-card{max-height:calc(100vh - 20px);border-radius:16px;padding:18px}.gate-brand img{width:58px;height:58px}.gate-grid{grid-template-columns:1fr}.gate-wide{grid-column:auto}}
+\n</style>
+</head>
+<body class="auth-locked">
+
+
+<div id="memberGate" class="member-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+ <div class="member-gate-card">
+  <div class="gate-brand"><img src="assets/images/hadith-library-3d-logo.png.jpg" alt=""><div><h1 id="gateTitle">The Hadith Library</h1><p>Member Sign In & Registration</p></div></div>
+  <div class="gate-tabs"><button type="button" id="showSignIn" class="gate-tab active">Sign In</button><button type="button" id="showSignUp" class="gate-tab">Sign Up</button></div>
+  <form id="memberSignIn" class="gate-form">
+   <h2>Welcome Back</h2><label for="memberLoginEmail">Email</label><input id="memberLoginEmail" type="email" autocomplete="email" required>
+   <label for="memberLoginPassword">Password</label><input id="memberLoginPassword" type="password" autocomplete="current-password" required>
+   <button type="submit" id="memberLoginButton">Sign In</button>
+   <p class="gate-switch">New here? <button type="button" id="switchToSignUp">Create a free account</button></p>
+  </form>
+  <form id="memberSignUp" class="gate-form hidden">
+   <h2>Create Your Free Account</h2>
+   <div class="gate-grid">
+    <div><label for="memberFirstName">First Name</label><input id="memberFirstName" maxlength="60" autocomplete="given-name" required></div>
+    <div><label for="memberLastName">Last Name</label><input id="memberLastName" maxlength="60" autocomplete="family-name" required></div>
+    <div class="gate-wide"><label for="memberUsername">Username</label><input id="memberUsername" minlength="3" maxlength="30" pattern="[A-Za-z0-9_.-]+" autocomplete="username" required><small>3–30 characters: letters, numbers, dot, dash or underscore.</small></div>
+    <div class="gate-wide"><label for="memberEmail">Email</label><input id="memberEmail" type="email" autocomplete="email" required></div>
+    <div><label for="memberPassword">Password</label><input id="memberPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+    <div><label for="memberConfirmPassword">Confirm Password</label><input id="memberConfirmPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+   </div>
+   <div class="gate-captcha"><strong>CAPTCHA verification</strong><div id="turnstileWidget"></div><p id="captchaSetupNote">CAPTCHA is being configured. Registration will open after verification is connected.</p></div>
+   <button type="submit" id="memberSignUpButton" disabled>Sign Up</button>
+   <p class="gate-switch">Already have an account? <button type="button" id="switchToSignIn">Sign In</button></p>
+  </form>
+  <div id="memberGateMessage" class="gate-message" role="status" aria-live="polite"></div>
+  <p class="gate-footnote">Free registration · Access begins after administrator approval.</p>
+ </div>
+</div>
+\n<div id="siteLoader" class="site-loader" role="status" aria-live="polite" aria-label="Loading The Hadith Library">
  <div class="loader-emblem"><img src="assets/images/hadith-library-3d-logo.png.jpg" alt="The Hadith Library 3D logo"></div>
  <div class="loader-caption">The Hadith Library</div>
  <div class="loader-subtitle">Loading…</div>
@@ -213,7 +252,7 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
 
 <header id="home"><div class="top">
  <div class="brand"><div class="mark"><img src="assets/images/hadith-library-3d-logo.png.jpg" alt="The Hadith Library 3D logo"></div><div><h1>The Hadith Library</h1><p class="tagline">Study and Search the Prophetic Hadith</p><div class="small" style="color:#f0d69e">Knowledge · Research · References</div></div></div>
- <nav aria-label="Main navigation"><a href="#home">Home</a><a href="#books">Hadith Books</a><a href="#hadiths">Hadith</a><a href="#social">Social Media</a><a href="admin.html">Admin</a></nav>
+ <nav aria-label="Main navigation"><a href="#home">Home</a><a href="#books">Hadith Books</a><a href="#hadiths">Hadith</a><a href="#social">Social Media</a><a href="admin.html">Admin</a><button id="signOutButton" type="button">Sign Out</button></nav>
 </div></header>
 <main>
 <section class="welcome-banner" aria-label="Welcome to The Hadith Library">
@@ -295,7 +334,7 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
  const PAGE_SIZE = 20;
  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
  const $ = id => document.getElementById(id);
- const state = {allRows:[], filteredRows:[], selected:'all', page:1};
+ const state = {allRows:[], filteredRows:[], selected:'all', page:1};\n let currentUser=null;\n let memberProfile=null;
  const knownBooks = [
   ['bukhari','Sahih al-Bukhari'],['muslim','Sahih Muslim'],['abudawud','Sunan Abi Dawud'],['tirmidhi','Jami at-Tirmidhi'],['nasai','Sunan an-Nasai'],['ibnmajah','Sunan Ibn Majah'],['malik','Muwatta Malik'],['ahmad','Musnad Ahmad'],['darimi','Sunan al-Darimi'],['ibnkhuzayma','Sahih Ibn Khuzaymah'],['ibnhibban','Sahih Ibn Hibban'],['hakim','Al-Mustadrak'],['abdurrazzaq','Musannaf Abd al-Razzaq'],['ibnabishayba','Musannaf Ibn Abi Shaybah'],['daraqutni','Sunan al-Daraqutni'],['bayhaqi','Sunan al-Bayhaqi'],['nawawi40','Forty Hadith of al-Nawawi'],['shamail','Shamail al-Tirmidhi'],['riyadussalihin','Riyad as-Salihin'],['mishkat','Mishkat al-Masabih'],['bulugh','Bulugh al-Maram'],['adab','Al-Adab al-Mufrad'],['hisn','Hisn al-Muslim'],['virtues','Virtues and Merits']
  ];
@@ -507,7 +546,7 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
   const display_name=$('commentName').value.trim(), comment=$('commentText').value.trim();
   if(display_name.length<2||comment.length<5){status.textContent='Please enter your name and a comment of at least 5 characters.';status.className='comment-status error';return;}
   button.disabled=true;button.textContent='Submitting…';status.textContent='';status.className='comment-status';
-  const {error}=await db.from('website_comments').insert({display_name,comment,status:'pending'});
+  const {error}=await db.from('website_comments').insert({visitor_id:currentUser?.id,display_name,comment,status:'pending'});
   button.disabled=false;button.textContent='Submit Comment';
   if(error){status.textContent='Could not submit your comment. Please try again.';status.className='comment-status error';return;}
   $('commentForm').reset();
@@ -564,7 +603,7 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
  }
  ratingButtons.forEach(button=>button.addEventListener('click',()=>chooseRating(Number(button.dataset.stars))));
  const RATED_KEY='hadithLibraryRatingSubmitted';
- if(localStorage.getItem(RATED_KEY)==='yes'){
+ if(false && localStorage.getItem(RATED_KEY)==='yes'){
   $('ratingForm').hidden=true;
   ratingStatus.textContent='Thank you — your rating has already been submitted from this browser.';
  }
@@ -602,7 +641,61 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
  $('prevPage').addEventListener('click',()=>{if(state.page>1){state.page--;renderHadiths();}});
  $('nextPage').addEventListener('click',()=>{if(state.page*PAGE_SIZE<state.filteredRows.length){state.page++;renderHadiths();}});
  const siteLoader=$('siteLoader');
- Promise.allSettled([loadApprovedComments(),loadHadiths(),loadRatingSummary()]).finally(()=>siteLoader?.classList.add('is-hidden'));
+ async function activateApprovedMember(session){
+  currentUser=session.user;
+  const {data:profile,error}=await db.from('member_profiles').select('first_name,last_name,username,status').eq('user_id',session.user.id).maybeSingle();
+  if(error){await db.auth.signOut();lockMemberGate('We could not verify your membership. Please try again.',true);return;}
+  if(profile?.status!=='approved'){
+    await db.auth.signOut();
+    const message=profile?.status==='rejected'?'Your registration was not approved. Please contact the website administrator.':'Your account is waiting for administrator approval. Please try again after approval.';
+    lockMemberGate(message,false);return;
+  }
+  memberProfile=profile;
+  document.body.classList.remove('auth-locked');
+  $('memberGate').style.display='none';
+  $('signOutButton').style.display='inline-block';
+  await Promise.allSettled([loadApprovedComments(),loadHadiths(),loadRatingSummary()]);
+}
+function lockMemberGate(message='',isError=false){
+  document.body.classList.add('auth-locked');$('memberGate').style.display='flex';
+  $('signOutButton').style.display='none';currentUser=null;memberProfile=null;
+  $('memberGateMessage').textContent=message;$('memberGateMessage').className='gate-message'+(isError?' error':'');
+  $('siteLoader')?.classList.add('is-hidden');
+}
+function showGateForm(which){
+  const signup=which==='signup';
+  $('memberSignIn').classList.toggle('hidden',signup);$('memberSignUp').classList.toggle('hidden',!signup);
+  $('showSignIn').classList.toggle('active',!signup);$('showSignUp').classList.toggle('active',signup);
+  $('memberGateMessage').textContent='';$('memberGateMessage').className='gate-message';
+}
+$('showSignIn').addEventListener('click',()=>showGateForm('signin'));
+$('showSignUp').addEventListener('click',()=>showGateForm('signup'));
+$('switchToSignUp').addEventListener('click',()=>showGateForm('signup'));
+$('switchToSignIn').addEventListener('click',()=>showGateForm('signin'));
+$('memberSignIn').addEventListener('submit',async event=>{
+  event.preventDefault();const button=$('memberLoginButton');button.disabled=true;button.textContent='Signing In…';
+  const {data,error}=await db.auth.signInWithPassword({email:$('memberLoginEmail').value.trim(),password:$('memberLoginPassword').value});
+  button.disabled=false;button.textContent='Sign In';
+  if(error){$('memberGateMessage').textContent=error.message;$('memberGateMessage').className='gate-message error';return;}
+  const {data:isAdmin}=await db.rpc('is_admin');
+  if(isAdmin===true){currentUser=data.user;document.body.classList.remove('auth-locked');$('memberGate').style.display='none';$('signOutButton').style.display='inline-block';await Promise.allSettled([loadApprovedComments(),loadHadiths(),loadRatingSummary()]);return;}
+  await activateApprovedMember(data.session);
+});
+$('memberSignUp').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const password=$('memberPassword').value;
+  if(password!==$('memberConfirmPassword').value){$('memberGateMessage').textContent='Password and Confirm Password do not match.';$('memberGateMessage').className='gate-message error';return;}
+  $('memberGateMessage').textContent='CAPTCHA setup is required before registration can be enabled.';$('memberGateMessage').className='gate-message error';
+});
+$('signOutButton').addEventListener('click',async()=>{await db.auth.signOut();lockMemberGate('You have signed out.');showGateForm('signin');});
+db.auth.getSession().then(async({data,error})=>{
+  if(error||!data.session){lockMemberGate();return;}
+  const {data:isAdmin}=await db.rpc('is_admin');
+  if(isAdmin===true){currentUser=data.session.user;document.body.classList.remove('auth-locked');$('memberGate').style.display='none';$('signOutButton').style.display='inline-block';await Promise.allSettled([loadApprovedComments(),loadHadiths(),loadRatingSummary()]);}
+  else await activateApprovedMember(data.session);
+}).finally(()=>siteLoader?.classList.add('is-hidden'));
+db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')lockMemberGate('You have signed out.');});
+
 })();
 </script>
 </body>
