@@ -208,7 +208,7 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
 .member-gate-card{width:min(100%,650px);max-height:calc(100vh - 44px);overflow:auto;background:#fff;border:1px solid #dce5df;border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 24px 70px #123c2b20}
 .gate-brand{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px;text-align:left}.gate-brand img{width:74px;height:74px;object-fit:contain}.gate-brand h1{font-size:clamp(21px,4vw,27px);color:#064b3e;margin:0}.gate-brand p{margin:3px 0;color:#65756f;font-size:13px}
 .gate-tabs{display:flex;gap:8px;padding:5px;background:#f0f5f1;border-radius:13px;margin-bottom:22px}.gate-tab{flex:1;border:0;border-radius:10px;padding:11px;background:transparent;color:#31594d;font-weight:700}.gate-tab.active{background:#006653;color:#fff;box-shadow:0 4px 12px #00665322}
-.gate-form h2{font-size:21px;color:#064b3e;margin:0 0 12px}.gate-form label{display:block;font-weight:700;font-size:13px;margin:12px 0 6px;color:#294b40}.gate-form input{width:100%;min-width:0;padding:12px;border:1px solid #cfddd4;border-radius:10px;font:inherit}.gate-form input:focus{outline:0;border-color:#087b60;box-shadow:0 0 0 3px #087b6018}.gate-form small{display:block;color:#65756f;font-size:11px;margin-top:4px}.gate-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.gate-wide{grid-column:1/-1}.gate-form>button[type=submit]{width:100%;margin-top:16px;padding:13px;border:0;border-radius:11px;background:linear-gradient(120deg,#006653,#087b60);color:white;font-weight:700;font-size:16px}.gate-form button:disabled{opacity:.55;cursor:not-allowed}.gate-switch{text-align:center;color:#65756f;font-size:13px;margin:14px 0 0}.gate-switch button{border:0;background:none;color:#006653;text-decoration:underline;font:inherit;font-weight:700;cursor:pointer;padding:0}.gate-captcha{margin-top:16px;padding:13px;border:1px dashed #cbd9d1;border-radius:11px;color:#294b40;font-size:13px}.gate-captcha p{margin:6px 0 0;color:#8a5a20}.gate-message{margin-top:14px;padding:11px;border-radius:10px;background:#edf5f0;color:#075b49;white-space:pre-wrap;font-size:13px}.gate-message:empty{display:none}.gate-message.error{background:#fff0f0;color:#a52d2d}.gate-footnote{text-align:center;color:#65756f;font-size:12px;margin:16px 0 0}
+.gate-form.hidden{display:none!important}.gate-form h2{font-size:21px;color:#064b3e;margin:0 0 12px}.gate-form label{display:block;font-weight:700;font-size:13px;margin:12px 0 6px;color:#294b40}.gate-form input{width:100%;min-width:0;padding:12px;border:1px solid #cfddd4;border-radius:10px;font:inherit}.gate-form input:focus{outline:0;border-color:#087b60;box-shadow:0 0 0 3px #087b6018}.gate-form small{display:block;color:#65756f;font-size:11px;margin-top:4px}.gate-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.gate-wide{grid-column:1/-1}.gate-form>button[type=submit]{width:100%;margin-top:16px;padding:13px;border:0;border-radius:11px;background:linear-gradient(120deg,#006653,#087b60);color:white;font-weight:700;font-size:16px}.gate-form button:disabled{opacity:.55;cursor:not-allowed}.gate-switch{text-align:center;color:#65756f;font-size:13px;margin:14px 0 0}.gate-switch button{border:0;background:none;color:#006653;text-decoration:underline;font:inherit;font-weight:700;cursor:pointer;padding:0}.gate-captcha{margin-top:16px;padding:13px;border:1px dashed #cbd9d1;border-radius:11px;color:#294b40;font-size:13px}.gate-captcha p{margin:6px 0 0;color:#8a5a20}.gate-message{margin-top:14px;padding:11px;border-radius:10px;background:#edf5f0;color:#075b49;white-space:pre-wrap;font-size:13px}.gate-message:empty{display:none}.gate-message.error{background:#fff0f0;color:#a52d2d}.gate-footnote{text-align:center;color:#65756f;font-size:12px;margin:16px 0 0}
 #signOutButton{cursor:pointer;background:#ffffff16;color:white;border:1px solid #ffffff66;border-radius:24px;padding:8px 14px;font:inherit;font-size:14px}
 @media(max-width:560px){.member-gate{padding:10px}.member-gate-card{max-height:calc(100vh - 20px);border-radius:16px;padding:18px}.gate-brand img{width:58px;height:58px}.gate-grid{grid-template-columns:1fr}.gate-wide{grid-column:auto}}
 \n</style>
@@ -681,11 +681,51 @@ $('memberSignIn').addEventListener('submit',async event=>{
   if(isAdmin===true){currentUser=data.user;document.body.classList.remove('auth-locked');$('memberGate').style.display='none';$('signOutButton').style.display='inline-block';await Promise.allSettled([loadApprovedComments(),loadHadiths(),loadRatingSummary()]);return;}
   await activateApprovedMember(data.session);
 });
+const TURNSTILE_SITE_KEY = 'ADD_CLOUDFLARE_TURNSTILE_SITE_KEY_HERE';
+let captchaToken=null,turnstileWidgetId=null;
+function setupTurnstile(){
+  if(!TURNSTILE_SITE_KEY || TURNSTILE_SITE_KEY.includes('ADD_CLOUDFLARE')) return;
+  const script=document.createElement('script');
+  script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  script.async=true;script.defer=true;
+  script.onload=()=>{
+    turnstileWidgetId=window.turnstile.render('#turnstileWidget',{
+      sitekey:TURNSTILE_SITE_KEY,
+      callback:token=>{captchaToken=token;$('memberSignUpButton').disabled=false;$('captchaSetupNote').textContent='Verification complete.';},
+      'expired-callback':()=>{captchaToken=null;$('memberSignUpButton').disabled=true;$('captchaSetupNote').textContent='Please complete CAPTCHA verification again.';},
+      'error-callback':()=>{captchaToken=null;$('memberSignUpButton').disabled=true;$('captchaSetupNote').textContent='CAPTCHA could not load. Please refresh the page.';}
+    });
+  };
+  script.onerror=()=>{$('captchaSetupNote').textContent='CAPTCHA could not load. Please try again later.';};
+  document.head.appendChild(script);
+}
+setupTurnstile();
 $('memberSignUp').addEventListener('submit',async event=>{
   event.preventDefault();
-  const password=$('memberPassword').value;
-  if(password!==$('memberConfirmPassword').value){$('memberGateMessage').textContent='Password and Confirm Password do not match.';$('memberGateMessage').className='gate-message error';return;}
-  $('memberGateMessage').textContent='CAPTCHA setup is required before registration can be enabled.';$('memberGateMessage').className='gate-message error';
+  const password=$('memberPassword').value,confirmPassword=$('memberConfirmPassword').value;
+  const username=$('memberUsername').value.trim();
+  if(password!==confirmPassword){$('memberGateMessage').textContent='Password and Confirm Password do not match.';$('memberGateMessage').className='gate-message error';return;}
+  if(!/^[A-Za-z0-9_.-]{3,30}$/.test(username)){ $('memberGateMessage').textContent='Please enter a valid username (3–30 letters, numbers, dot, dash or underscore).';$('memberGateMessage').className='gate-message error';return;}
+  if(password.length<8){$('memberGateMessage').textContent='Password must be at least 8 characters.';$('memberGateMessage').className='gate-message error';return;}
+  if(!captchaToken){$('memberGateMessage').textContent='Please complete CAPTCHA verification first.';$('memberGateMessage').className='gate-message error';return;}
+  const button=$('memberSignUpButton');button.disabled=true;button.textContent='Creating Account…';
+  const {data,error}=await db.auth.signUp({
+    email:$('memberEmail').value.trim(),
+    password,
+    options:{captchaToken,data:{
+      first_name:$('memberFirstName').value.trim(),
+      last_name:$('memberLastName').value.trim(),
+      username
+    }}
+  });
+  button.textContent='Sign Up';button.disabled=!captchaToken;
+  if(window.turnstile && turnstileWidgetId!==null){window.turnstile.reset(turnstileWidgetId);captchaToken=null;button.disabled=true;}
+  if(error){$('memberGateMessage').textContent=error.message;$('memberGateMessage').className='gate-message error';return;}
+  $('memberSignUp').reset();
+  if(data.session) await db.auth.signOut();
+  $('memberGateMessage').textContent='Your free account has been created. Please verify your email if requested. Your membership is now Pending Approval. You can sign in after email verification; access will begin once the administrator approves your account.';
+  $('memberGateMessage').className='gate-message';
+  showGateForm('signin');
 });
 $('signOutButton').addEventListener('click',async()=>{await db.auth.signOut();lockMemberGate('You have signed out.');showGateForm('signin');});
 db.auth.getSession().then(async({data,error})=>{
