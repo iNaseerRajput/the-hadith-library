@@ -84,7 +84,13 @@ footer{padding:32px 12px}
       <div class="topline"><div><h2>Comment Moderation</h2><div id="commentCount" class="small">Loading comments…</div></div><button id="refreshComments" class="secondary" type="button">Refresh comments</button></div>
       <p class="muted">Review visitor comments here. Only comments you approve will appear on the public website.</p>
       <div id="commentRecords"><p class="muted">Loading comments…</p></div>
+    </
+    <div class="panel" style="margin-top:22px">
+      <div class="topline"><div><h2>Member Approval</h2><div id="memberCount" class="small">Loading registrations…</div></div><button id="refreshMembers" class="secondary" type="button">Refresh members</button></div>
+      <p class="muted">New free accounts remain pending until you approve them here. Only approved members can read the Hadith collection.</p>
+      <div id="memberRecords"><p class="muted">Loading registrations…</p></div>
     </div>
+div>
   </section>
 </main>
 <footer>Only approved administrators can manage content. Never add unverified or fabricated Hadith text.</footer>
@@ -113,6 +119,7 @@ footer{padding:32px 12px}
     $('adminEmail').textContent = session.user.email || '';
     await loadHadiths();
     await loadComments();
+    await loadMembers();
   }
 
   $('loginForm').addEventListener('submit', async event => {
@@ -214,6 +221,32 @@ footer{padding:32px 12px}
     if(error){alert(error.message);return;} await loadComments();
   }
 
+
+  async function loadMembers() {
+    $('memberRecords').innerHTML='<p class="muted">Loading registrations…</p>';
+    const {data,error}=await db.from('member_profiles').select('user_id,first_name,last_name,username,status,created_at,approved_at').order('created_at',{ascending:false}).limit(300);
+    if(error){$('memberRecords').textContent=error.message;$('memberCount').textContent='Could not load registrations';return;}
+    const rows=data||[],pending=rows.filter(x=>x.status==='pending').length;
+    $('memberCount').textContent=pending+' pending · '+rows.length+' total (latest 300)';
+    if(!rows.length){$('memberRecords').innerHTML='<p class="muted">No member registrations yet.</p>';return;}
+    $('memberRecords').innerHTML=rows.map(row=>`<article class="record">
+      <h3>${escapeHtml(row.first_name)} ${escapeHtml(row.last_name)} <span class="small">· ${escapeHtml(row.status)}</span></h3>
+      <p>Username: @${escapeHtml(row.username)}</p>
+      <p class="small">Registered: ${escapeHtml(new Date(row.created_at).toLocaleString())}</p>
+      <div class="actions">
+       ${row.status!=='approved'?'<button type="button" data-member-approve="'+escapeHtml(row.user_id)+'">Approve</button>':''}
+       ${row.status!=='rejected'?'<button type="button" class="secondary" data-member-reject="'+escapeHtml(row.user_id)+'">Reject</button>':''}
+      </div></article>`).join('');
+    $('memberRecords').querySelectorAll('[data-member-approve]').forEach(b=>b.addEventListener('click',()=>setMemberStatus(b.dataset.memberApprove,'approved')));
+    $('memberRecords').querySelectorAll('[data-member-reject]').forEach(b=>b.addEventListener('click',()=>setMemberStatus(b.dataset.memberReject,'rejected')));
+  }
+  async function setMemberStatus(userId,status) {
+    const {error}=await db.from('member_profiles').update({status,approved_at:status==='approved'?new Date().toISOString():null}).eq('user_id',userId);
+    if(error){alert('Could not update member status: '+error.message);return;}
+    await loadMembers();
+  }
+
+  $('refreshMembers').addEventListener('click',loadMembers);
   $('filterInput').addEventListener('input', renderRows);
   $('refreshButton').addEventListener('click', loadHadiths);
   $('refreshComments').addEventListener('click', loadComments);
