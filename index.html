@@ -661,7 +661,6 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
  $('prevPage').addEventListener('click',()=>{if(state.page>1){state.page--;renderHadiths();}});
  $('nextPage').addEventListener('click',()=>{if(state.page*PAGE_SIZE<state.filteredRows.length){state.page++;renderHadiths();}});
  const siteLoader=$('siteLoader');
- async 
 async function signInWithSocialProvider(provider){
   const buttons=['googleSignInButton','facebookSignInButton','googleSignUpButton','facebookSignUpButton'].map(id=>$(id)).filter(Boolean);
   buttons.forEach(button=>button.disabled=true);
@@ -680,7 +679,7 @@ $('facebookSignInButton').addEventListener('click',()=>signInWithSocialProvider(
 $('googleSignUpButton').addEventListener('click',()=>signInWithSocialProvider('google'));
 $('facebookSignUpButton').addEventListener('click',()=>signInWithSocialProvider('facebook'));
 
-function activateApprovedMember(session){
+async function activateApprovedMember(session){
   currentUser=session.user;
   const {data:profile,error}=await db.from('member_profiles').select('first_name,last_name,username,status').eq('user_id',session.user.id).maybeSingle();
   if(error){await db.auth.signOut();lockMemberGate('We could not verify your membership. Please try again.',true);return;}
