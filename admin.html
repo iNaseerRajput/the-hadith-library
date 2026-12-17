@@ -81,7 +81,7 @@ footer{padding:32px 12px}
     </div>
     <div class="panel" style="margin-top:22px" id="siteViewsPanel">
       <div class="topline">
-        <div><h2>Website Views</h2><div class="small">Total visits to the public website</div></div>
+        <div><h2>Unique Visitors</h2><div class="small">Total visits to the public website</div></div>
         <div class="toolbar">
           <strong id="siteViewsValue" class="site-views-value">Loading…</strong>
           <button id="toggleViewsVisibility" class="secondary" type="button" aria-label="Hide website views" aria-pressed="false">👁 Hide</button>
@@ -131,7 +131,7 @@ footer{padding:32px 12px}
 
   async function loadSiteViews() {
     $('siteViewsValue').textContent = 'Loading…';
-    const { count, error } = await db.from('site_views').select('id', { count: 'exact', head: true });
+    const { count, error } = await db.from('site_views').select('user_id', { count: 'exact', head: true }).not('user_id', 'is', null);
     if (error) {
       $('siteViewsValue').textContent = 'Unavailable';
       console.error('Could not load website views:', error.message);
