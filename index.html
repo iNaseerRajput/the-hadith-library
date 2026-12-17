@@ -372,6 +372,8 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_AP57pTcBOeoHKO3ec9c23w_KlzyrMdh';
  const PAGE_SIZE = 20;
  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+ // Record each public website page visit. The database allows inserts but hides the view log from visitors.
+ db.from('site_views').insert({}).then(({error})=>{if(error) console.warn('Could not record site view:',error.message);});
  const $ = id => document.getElementById(id);
  const state = {allRows:[], filteredRows:[], selected:'all', page:1};
  let currentUser=null;
