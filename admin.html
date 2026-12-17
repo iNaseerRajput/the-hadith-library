@@ -98,10 +98,10 @@ footer{padding:32px 12px}
       <p class="muted">Review visitor comments here. Only comments you approve will appear on the public website.</p>
       <div id="commentRecords"><p class="muted">Loading comments…</p></div>
     </div>
-    <div class="panel" style="margin-top:22px">
-      <div class="topline"><div><h2>Member Approval</h2><div id="memberCount" class="small">Loading registrations…</div></div><button id="refreshMembers" class="secondary" type="button">Refresh members</button></div>
-      <p class="muted">New free accounts remain pending until you approve them here. Only approved members can read the Hadith collection.</p>
-      <div id="memberRecords"><p class="muted">Loading registrations…</p></div>
+    <div class="panel" style="margin-top:22px" id="memberManagementPanel">
+      <div class="topline"><div><h2>Member Management</h2><div id="memberCount" class="small">Loading members…</div></div><div class="toolbar"><input id="memberSearch" type="search" placeholder="Search name, username or email"><button id="refreshMembers" class="secondary" type="button">Refresh members</button></div></div>
+      <p class="muted">یہ انتظام صرف آپ کے ایڈمن اکاؤنٹ کے لیے ہے۔ ممبر کی معلومات تبدیل یا اکاؤنٹ حذف کرنے کے اختیارات صرف آپ استعمال کر سکتے ہیں۔ کسی ممبر کو ایڈمن بنانے کا اختیار یہاں موجود نہیں۔</p>
+      <div id="memberRecords"><p class="muted">Loading members…</p></div>
     </div>
   </section>
 </main>
@@ -258,33 +258,118 @@ footer{padding:32px 12px}
   }
 
 
-  async function loadMembers() {
-    $('memberRecords').innerHTML='<p class="muted">Loading registrations…</p>';
-    const {data,error}=await db.from('member_profiles').select('user_id,first_name,last_name,username,status,created_at,approved_at').order('created_at',{ascending:false}).limit(300);
-    if(error){$('memberRecords').textContent=error.message;$('memberCount').textContent='Could not load registrations';return;}
-    const rows=data||[],pending=rows.filter(x=>x.status==='pending').length;
-    $('memberCount').textContent=pending+' pending · '+rows.length+' total (latest 300)';
-    if(!rows.length){$('memberRecords').innerHTML='<p class="muted">No member registrations yet.</p>';return;}
-    $('memberRecords').innerHTML=rows.map(row=>`<article class="record">
-      <h3>${escapeHtml(row.first_name)} ${escapeHtml(row.last_name)} <span class="small">· ${escapeHtml(row.status)}</span></h3>
-      <p>Username: @${escapeHtml(row.username)}</p>
-      <p class="small">Registered: ${escapeHtml(new Date(row.created_at).toLocaleString())}</p>
-      <div class="actions">
-       ${row.status!=='approved'?'<button type="button" data-member-approve="'+escapeHtml(row.user_id)+'">Approve</button>':''}
-       ${row.status!=='rejected'?'<button type="button" class="secondary" data-member-reject="'+escapeHtml(row.user_id)+'">Reject</button>':''}
-      </div></article>`).join('');
-    $('memberRecords').querySelectorAll('[data-member-approve]').forEach(b=>b.addEventListener('click',()=>setMemberStatus(b.dataset.memberApprove,'approved')));
-    $('memberRecords').querySelectorAll('[data-member-reject]').forEach(b=>b.addEventListener('click',()=>setMemberStatus(b.dataset.memberReject,'rejected')));
+  let memberRows = [];
+
+  async function memberAction(payload) {
+    const { data, error } = await db.functions.invoke('owner-member-management', { body: payload });
+    if (error) throw new Error(error.message || 'Member management request failed.');
+    if (data?.error) throw new Error(data.error);
+    return data;
   }
-  async function setMemberStatus(userId,status) {
-    const {error}=await db.from('member_profiles').update({status,approved_at:status==='approved'?new Date().toISOString():null}).eq('user_id',userId);
-    if(error){alert('Could not update member status: '+error.message);return;}
-    await loadMembers();
+
+  function renderMembers() {
+    const query = ($('memberSearch')?.value || '').trim().toLowerCase();
+    const rows = memberRows.filter(row =>
+      [row.first_name,row.last_name,row.username,row.email,row.provider,row.status]
+        .some(value => String(value || '').toLowerCase().includes(query))
+    );
+    $('memberCount').textContent = rows.length + ' shown · ' + memberRows.length + ' registered members';
+    if (!rows.length) {
+      $('memberRecords').innerHTML = '<p class="muted">No members found.</p>';
+      return;
+    }
+    $('memberRecords').innerHTML = rows.map(row => {
+      const id = escapeHtml(row.user_id);
+      const name = escapeHtml((row.first_name || '') + ' ' + (row.last_name || ''));
+      const email = escapeHtml(row.email || 'Email not available');
+      const username = escapeHtml(row.username || '');
+      const registered = row.created_at ? escapeHtml(new Date(row.created_at).toLocaleString()) : 'Not available';
+      const lastSeen = row.last_sign_in_at ? escapeHtml(new Date(row.last_sign_in_at).toLocaleString()) : 'Not signed in yet';
+      const provider = escapeHtml(row.provider || 'email');
+      const status = escapeHtml(row.status || 'active');
+      return `<article class="record" data-member-card="${id}">
+        <h3>${name} <span class="small">· ${status}</span></h3>
+        <p>Email: <strong>${email}</strong></p>
+        <p>Username: @${username} · Sign-in: ${provider}</p>
+        <p class="small">Registered: ${registered} · Last sign-in: ${lastSeen}</p>
+        <div class="actions">
+          <button type="button" class="secondary" data-member-copy="${id}">Copy details</button>
+          <button type="button" data-member-edit="${id}">Edit details</button>
+          <button type="button" class="danger" data-member-delete="${id}">Delete account</button>
+        </div>
+        <form class="grid hidden" data-member-form="${id}" style="margin-top:14px">
+          <div><label>First name</label><input name="first_name" value="${escapeHtml(row.first_name)}" required></div>
+          <div><label>Last name</label><input name="last_name" value="${escapeHtml(row.last_name)}" required></div>
+          <div class="full"><label>Username</label><input name="username" value="${username}" required></div>
+          <div class="full actions"><button type="submit">Save changes</button><button type="button" class="secondary" data-member-cancel="${id}">Cancel</button></div>
+        </form>
+      </article>`;
+    }).join('');
+
+    $('memberRecords').querySelectorAll('[data-member-copy]').forEach(button => button.addEventListener('click', async () => {
+      const row = memberRows.find(item => item.user_id === button.dataset.memberCopy);
+      if (!row) return;
+      const details = [
+        'Name: ' + (row.first_name || '') + ' ' + (row.last_name || ''),
+        'Username: ' + (row.username || ''),
+        'Email: ' + (row.email || ''),
+        'Sign-in: ' + (row.provider || ''),
+        'Status: ' + (row.status || ''),
+        'Registered: ' + (row.created_at || ''),
+        'Last sign-in: ' + (row.last_sign_in_at || ''),
+        'User ID: ' + row.user_id
+      ].join('\n');
+      try { await navigator.clipboard.writeText(details); button.textContent = 'Copied!'; }
+      catch (_) { window.prompt('Copy member details:', details); }
+    }));
+
+    $('memberRecords').querySelectorAll('[data-member-edit]').forEach(button => button.addEventListener('click', () => {
+      const form = $('memberRecords').querySelector('[data-member-form="' + button.dataset.memberEdit + '"]');
+      form?.classList.toggle('hidden');
+    }));
+    $('memberRecords').querySelectorAll('[data-member-cancel]').forEach(button => button.addEventListener('click', () => {
+      $('memberRecords').querySelector('[data-member-form="' + button.dataset.memberCancel + '"]')?.classList.add('hidden');
+    }));
+    $('memberRecords').querySelectorAll('[data-member-form]').forEach(form => form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      const values = Object.fromEntries(new FormData(form).entries());
+      try {
+        await memberAction({ action: 'update', user_id: form.dataset.memberForm, ...values });
+        await loadMembers();
+      } catch (error) { alert('Member update failed: ' + error.message); }
+      finally { button.disabled = false; }
+    }));
+    $('memberRecords').querySelectorAll('[data-member-delete]').forEach(button => button.addEventListener('click', async () => {
+      const row = memberRows.find(item => item.user_id === button.dataset.memberDelete);
+      if (!row) return;
+      const label = row.email || row.username || row.user_id;
+      if (!confirm('کیا آپ واقعی اس ممبر کا اکاؤنٹ مستقل طور پر حذف کرنا چاہتے ہیں؟\n' + label + '\nیہ عمل واپس نہیں ہو سکتا۔')) return;
+      button.disabled = true;
+      try {
+        await memberAction({ action: 'delete', user_id: row.user_id });
+        await loadMembers();
+      } catch (error) { alert('Account delete failed: ' + error.message); button.disabled = false; }
+    }));
+  }
+
+  async function loadMembers() {
+    $('memberRecords').innerHTML = '<p class="muted">Loading members…</p>';
+    try {
+      const result = await memberAction({ action: 'list' });
+      memberRows = result.members || [];
+      renderMembers();
+    } catch (error) {
+      $('memberRecords').textContent = error.message;
+      $('memberCount').textContent = 'Could not load members';
+    }
   }
 
   $('toggleViewsVisibility').addEventListener('click', () => { siteViewsVisible = !siteViewsVisible; renderSiteViews(); });
   $('refreshSiteViews').addEventListener('click', loadSiteViews);
   $('refreshMembers').addEventListener('click',loadMembers);
+  $('memberSearch').addEventListener('input',renderMembers);
   $('filterInput').addEventListener('input', renderRows);
   $('refreshButton').addEventListener('click', loadHadiths);
   $('refreshComments').addEventListener('click', loadComments);
