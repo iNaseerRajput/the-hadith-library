@@ -291,7 +291,7 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
 
 <header id="home"><div class="top">
  <div class="brand"><div class="mark"><img src="assets/images/hadith-library-3d-logo.png.jpg" alt="The Hadith Library 3D logo"></div><div><h1>The Hadith Library</h1><p class="tagline">Study and Search the Prophetic Hadith</p><div class="small" style="color:#f0d69e">Knowledge · Research · References</div></div></div>
- <nav aria-label="Main navigation"><a href="#home">Home</a><a href="#books">Hadith Books</a><a href="#hadiths">Hadith</a><a href="#social">Social Media</a><a href="admin.html">Admin</a><button id="signOutButton" type="button">Sign Out</button></nav>
+ <nav aria-label="Main navigation"><a href="#home">Home</a><a href="#books">Hadith Books</a><a href="#hadiths">Hadith</a><a href="#social">Social Media</a><a href="admin.html" id="adminNavLink" hidden>Admin</a><button id="signOutButton" type="button">Sign Out</button></nav>
 </div></header>
 <main>
 <section class="welcome-banner" aria-label="Welcome to The Hadith Library">
@@ -700,9 +700,14 @@ $('facebookSignInButton').addEventListener('click',()=>signInWithSocialProvider(
 $('googleSignUpButton').addEventListener('click',()=>signInWithSocialProvider('google'));
 $('facebookSignUpButton').addEventListener('click',()=>signInWithSocialProvider('facebook'));
 
+function setAdminNavVisible(isAdmin){
+  const adminLink=$('adminNavLink');
+  if(adminLink) adminLink.hidden=!isAdmin;
+}
 async function activateApprovedMember(session){
   if(!session?.user){lockMemberGate('Sign-in could not be completed. Please try again.',true);return;}
   currentUser=session.user;
+  setAdminNavVisible(false);
   // Approval is disabled. A valid Supabase session is enough for website access.
   // Profile data is optional and must never sign the user out.
   const {data:profile}=await db.from('member_profiles').select('first_name,last_name,username').eq('user_id',session.user.id).maybeSingle();
@@ -713,6 +718,7 @@ async function activateApprovedMember(session){
   await Promise.allSettled([loadApprovedComments(),loadHadiths(),loadRatingSummary()]);
 }
 function lockMemberGate(message='',isError=false){
+  setAdminNavVisible(false);
   document.body.classList.add('auth-locked');$('memberGate').style.display='flex';
   $('signOutButton').style.display='none';currentUser=null;memberProfile=null;
   $('memberGateMessage').textContent=message;$('memberGateMessage').className='gate-message'+(isError?' error':'');
@@ -734,7 +740,7 @@ $('memberSignIn').addEventListener('submit',async event=>{
   button.disabled=false;button.textContent='Sign In';
   if(error){$('memberGateMessage').textContent=error.message;$('memberGateMessage').className='gate-message error';return;}
   const {data:isAdmin}=await db.rpc('is_admin');
-  if(isAdmin===true){currentUser=data.user;document.body.classList.remove('auth-locked');$('memberGate').style.display='none';$('signOutButton').style.display='inline-block';await Promise.allSettled([loadApprovedComments(),loadHadiths(),loadRatingSummary()]);return;}
+  if(isAdmin===true){setAdminNavVisible(true);currentUser=data.user;document.body.classList.remove('auth-locked');$('memberGate').style.display='none';$('signOutButton').style.display='inline-block';await Promise.allSettled([loadApprovedComments(),loadHadiths(),loadRatingSummary()]);return;}
   await activateApprovedMember(data.session);
 });
 const TURNSTILE_SITE_KEY = '0x4AAAAAAGwWbKbBSm7k0lHf';
@@ -787,7 +793,7 @@ $('signOutButton').addEventListener('click',async()=>{await db.auth.signOut();lo
 db.auth.getSession().then(async({data,error})=>{
   if(error||!data.session){lockMemberGate();return;}
   const {data:isAdmin}=await db.rpc('is_admin');
-  if(isAdmin===true){currentUser=data.session.user;document.body.classList.remove('auth-locked');$('memberGate').style.display='none';$('signOutButton').style.display='inline-block';await Promise.allSettled([loadApprovedComments(),loadHadiths(),loadRatingSummary()]);}
+  if(isAdmin===true){setAdminNavVisible(true);currentUser=data.session.user;document.body.classList.remove('auth-locked');$('memberGate').style.display='none';$('signOutButton').style.display='inline-block';await Promise.allSettled([loadApprovedComments(),loadHadiths(),loadRatingSummary()]);}
   else await activateApprovedMember(data.session);
 }).finally(()=>siteLoader?.classList.add('is-hidden'));
 db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')lockMemberGate('You have signed out.');});
