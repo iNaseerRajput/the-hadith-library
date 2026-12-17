@@ -99,12 +99,23 @@ footer{padding:32px 12px}
       <div id="commentRecords"><p class="muted">Loading comments…</p></div>
     </div>
     <div class="panel" style="margin-top:22px" id="memberManagementPanel">
+      <div class="record" id="providerStats">
+        <h3>Account Registration Sources</h3>
+        <p class="small">Registered accounts by original sign-up provider</p>
+        <div class="grid">
+          <div><strong>Total Accounts</strong><div class="site-views-value" id="providerTotal">—</div></div>
+          <div><strong>Google</strong><div class="site-views-value" id="providerGoogle">—</div></div>
+          <div><strong>Facebook</strong><div class="site-views-value" id="providerFacebook">—</div></div>
+          <div><strong>Email / Password</strong><div class="site-views-value" id="providerEmail">—</div></div>
+          <div><strong>Other Providers</strong><div class="site-views-value" id="providerOther">—</div></div>
+        </div>
+      </div>
       <div class="topline"><div><h2>Member & Admin Management</h2><div id="memberCount" class="small">Loading members…</div></div><div class="toolbar"><input id="memberSearch" type="search" placeholder="Search name, username or email"><button id="refreshMembers" class="secondary" type="button">Refresh members</button></div></div>
       <p class="muted">ایڈمن بنانے، ہٹانے اور ایڈمن کی حد تبدیل کرنے کا اختیار صرف ویب سائٹ کے مالک کے پاس ہے۔ اضافی ایڈمنز کو ایڈمن ڈیش بورڈ اور حدیثوں کے انتظام تک رسائی ملے گی، لیکن ممبران اور ایڈمن کی حد کا انتظام صرف آپ کر سکیں گے۔</p>
       <div class="record">
         <h3>Admin Limit (صرف مالک کے لیے)</h3>
         <p class="small" id="adminLimitInfo">Loading current admin limit…</p>
-        <div class="toolbar" style="margin-top:12px"><label for="adminLimitInput" style="margin:0">Maximum additional admins</label><input id="adminLimitInput" type="number" min="0" max="50" step="1" style="max-width:120px"><button id="saveAdminLimit" type="button">Save limit</button></div>
+        <div class="toolbar" style="margin-top:12px"><label for="adminLimitInput" style="margin:0">Maximum additional admins</label><input id="adminLimitInput" type="number" min="0" max="50" step="1" style="max-width:120px"><button id="saveAdminLimit" type="button">Save limit</button><button id="cancelAdminLimit" class="secondary" type="button">Cancel</button></div>
         <div id="adminLimitMessage" class="small" role="status" aria-live="polite"></div>
       </div>
       <div id="memberRecords"><p class="muted">Loading members…</p></div>
@@ -266,6 +277,7 @@ footer{padding:32px 12px}
   let memberRows = [];
   let adminLimit = 2;
   let additionalAdminCount = 0;
+  let providerCounts = { total: 0, google: 0, facebook: 0, email: 0, other: 0 };
 
   async function memberAction(payload) {
     const { data, error } = await db.functions.invoke('owner-member-management', { body: payload });
@@ -313,7 +325,16 @@ footer{padding:32px 12px}
       try { await navigator.clipboard.writeText(details); button.textContent = 'Copied!'; } catch (_) { window.prompt('Copy member details:', details); }
     }));
     $('memberRecords').querySelectorAll('[data-member-edit]').forEach(b => b.addEventListener('click', () => $('memberRecords').querySelector('[data-member-form="' + b.dataset.memberEdit + '"]')?.classList.toggle('hidden')));
-    $('memberRecords').querySelectorAll('[data-member-cancel]').forEach(b => b.addEventListener('click', () => $('memberRecords').querySelector('[data-member-form="' + b.dataset.memberCancel + '"]')?.classList.add('hidden')));
+    $('memberRecords').querySelectorAll('[data-member-cancel]').forEach(b => b.addEventListener('click', () => {
+      const form = $('memberRecords').querySelector('[data-member-form="' + b.dataset.memberCancel + '"]');
+      const row = memberRows.find(item => item.user_id === b.dataset.memberCancel);
+      if (form && row) {
+        form.elements.first_name.value = row.first_name || '';
+        form.elements.last_name.value = row.last_name || '';
+        form.elements.username.value = row.username || '';
+        form.classList.add('hidden');
+      }
+    }));
     $('memberRecords').querySelectorAll('[data-member-form]').forEach(form => form.addEventListener('submit', async event => {
       event.preventDefault(); const button = form.querySelector('button[type="submit"]'); button.disabled = true;
       try { await memberAction({ action:'update', user_id:form.dataset.memberForm, ...Object.fromEntries(new FormData(form).entries()) }); await loadMembers(); }
@@ -344,6 +365,12 @@ footer{padding:32px 12px}
     $('memberRecords').innerHTML = '<p class="muted">Loading members…</p>';
     try {
       const result = await memberAction({action:'list'}); memberRows = result.members || [];
+      providerCounts = result.provider_counts || providerCounts;
+      $('providerTotal').textContent = Number(providerCounts.total || 0).toLocaleString();
+      $('providerGoogle').textContent = Number(providerCounts.google || 0).toLocaleString();
+      $('providerFacebook').textContent = Number(providerCounts.facebook || 0).toLocaleString();
+      $('providerEmail').textContent = Number(providerCounts.email || 0).toLocaleString();
+      $('providerOther').textContent = Number(providerCounts.other || 0).toLocaleString();
       adminLimit = Number(result.max_additional_admins ?? 2);
       additionalAdminCount = Number(result.current_additional_admins ?? 0);
       $('adminLimitInput').value = adminLimit;
@@ -352,6 +379,7 @@ footer{padding:32px 12px}
     } catch(error) { $('memberManagementPanel').classList.add('hidden'); console.warn('Owner-only member management:',error.message); }
   }
 
+  $('cancelAdminLimit').addEventListener('click', () => { $('adminLimitInput').value = adminLimit; $('adminLimitMessage').textContent = 'Changes cancelled.'; });
   $('saveAdminLimit').addEventListener('click', async () => {
     const limit = Number($('adminLimitInput').value);
     if (!Number.isInteger(limit) || limit < 0 || limit > 50) { $('adminLimitMessage').textContent = 'حد 0 سے 50 کے درمیان ہونی چاہیے۔'; return; }
