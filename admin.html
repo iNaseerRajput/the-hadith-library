@@ -99,11 +99,16 @@ footer{padding:32px 12px}
       <div id="commentRecords"><p class="muted">Loading comments…</p></div>
     </div>
     <div class="panel" style="margin-top:22px" id="memberManagementPanel">
-      <div class="topline"><div><h2>Member Management</h2><div id="memberCount" class="small">Loading members…</div></div><div class="toolbar"><input id="memberSearch" type="search" placeholder="Search name, username or email"><button id="refreshMembers" class="secondary" type="button">Refresh members</button></div></div>
-      <p class="muted">یہ انتظام صرف آپ کے ایڈمن اکاؤنٹ کے لیے ہے۔ ممبر کی معلومات تبدیل یا اکاؤنٹ حذف کرنے کے اختیارات صرف آپ استعمال کر سکتے ہیں۔ کسی ممبر کو ایڈمن بنانے کا اختیار یہاں موجود نہیں۔</p>
+      <div class="topline"><div><h2>Member & Admin Management</h2><div id="memberCount" class="small">Loading members…</div></div><div class="toolbar"><input id="memberSearch" type="search" placeholder="Search name, username or email"><button id="refreshMembers" class="secondary" type="button">Refresh members</button></div></div>
+      <p class="muted">ایڈمن بنانے، ہٹانے اور ایڈمن کی حد تبدیل کرنے کا اختیار صرف ویب سائٹ کے مالک کے پاس ہے۔ اضافی ایڈمنز کو ایڈمن ڈیش بورڈ اور حدیثوں کے انتظام تک رسائی ملے گی، لیکن ممبران اور ایڈمن کی حد کا انتظام صرف آپ کر سکیں گے۔</p>
+      <div class="record">
+        <h3>Admin Limit (صرف مالک کے لیے)</h3>
+        <p class="small" id="adminLimitInfo">Loading current admin limit…</p>
+        <div class="toolbar" style="margin-top:12px"><label for="adminLimitInput" style="margin:0">Maximum additional admins</label><input id="adminLimitInput" type="number" min="0" max="50" step="1" style="max-width:120px"><button id="saveAdminLimit" type="button">Save limit</button></div>
+        <div id="adminLimitMessage" class="small" role="status" aria-live="polite"></div>
+      </div>
       <div id="memberRecords"><p class="muted">Loading members…</p></div>
-    </div>
-  </section>
+    </div>  </section>
 </main>
 <footer>Only approved administrators can manage content. Never add unverified or fabricated Hadith text.</footer>
 <script>
@@ -259,6 +264,8 @@ footer{padding:32px 12px}
 
 
   let memberRows = [];
+  let adminLimit = 2;
+  let additionalAdminCount = 0;
 
   async function memberAction(payload) {
     const { data, error } = await db.functions.invoke('owner-member-management', { body: payload });
@@ -269,102 +276,90 @@ footer{padding:32px 12px}
 
   function renderMembers() {
     const query = ($('memberSearch')?.value || '').trim().toLowerCase();
-    const rows = memberRows.filter(row =>
-      [row.first_name,row.last_name,row.username,row.email,row.provider,row.status]
-        .some(value => String(value || '').toLowerCase().includes(query))
-    );
+    const rows = memberRows.filter(row => [row.first_name,row.last_name,row.username,row.email,row.provider,row.status]
+      .some(value => String(value || '').toLowerCase().includes(query)));
     $('memberCount').textContent = rows.length + ' shown · ' + memberRows.length + ' registered members';
-    if (!rows.length) {
-      $('memberRecords').innerHTML = '<p class="muted">No members found.</p>';
-      return;
-    }
+    if (!rows.length) { $('memberRecords').innerHTML = '<p class="muted">No members found.</p>'; return; }
     $('memberRecords').innerHTML = rows.map(row => {
-      const id = escapeHtml(row.user_id);
-      const name = escapeHtml((row.first_name || '') + ' ' + (row.last_name || ''));
-      const email = escapeHtml(row.email || 'Email not available');
-      const username = escapeHtml(row.username || '');
+      const id = escapeHtml(row.user_id), name = escapeHtml((row.first_name || '') + ' ' + (row.last_name || ''));
+      const email = escapeHtml(row.email || 'Email not available'), username = escapeHtml(row.username || '');
       const registered = row.created_at ? escapeHtml(new Date(row.created_at).toLocaleString()) : 'Not available';
       const lastSeen = row.last_sign_in_at ? escapeHtml(new Date(row.last_sign_in_at).toLocaleString()) : 'Not signed in yet';
-      const provider = escapeHtml(row.provider || 'email');
-      const status = escapeHtml(row.status || 'active');
+      const provider = escapeHtml(row.provider || 'email'), status = escapeHtml(row.status || 'active');
+      const role = row.is_owner ? 'Website Owner' : (row.is_admin ? 'Administrator' : 'Member');
+      const roleAction = row.is_owner ? '' : (row.is_admin
+        ? '<button type="button" class="secondary" data-member-demote="' + id + '">Remove Admin Access</button>'
+        : '<button type="button" data-member-promote="' + id + '">Make Admin</button>');
+      const editDelete = row.is_admin || row.is_owner ? '' :
+        '<button type="button" data-member-edit="' + id + '">Edit details</button><button type="button" class="danger" data-member-delete="' + id + '">Delete account</button>';
       return `<article class="record" data-member-card="${id}">
-        <h3>${name} <span class="small">· ${status}</span></h3>
-        <p>Email: <strong>${email}</strong></p>
-        <p>Username: @${username} · Sign-in: ${provider}</p>
+        <h3>${name} <span class="small">· ${escapeHtml(role)} · ${status}</span></h3>
+        <p>Email: <strong>${email}</strong></p><p>Username: @${username} · Sign-in: ${provider}</p>
         <p class="small">Registered: ${registered} · Last sign-in: ${lastSeen}</p>
-        <div class="actions">
-          <button type="button" class="secondary" data-member-copy="${id}">Copy details</button>
-          <button type="button" data-member-edit="${id}">Edit details</button>
-          <button type="button" class="danger" data-member-delete="${id}">Delete account</button>
-        </div>
+        <div class="actions"><button type="button" class="secondary" data-member-copy="${id}">Copy details</button>${roleAction}${editDelete}</div>
         <form class="grid hidden" data-member-form="${id}" style="margin-top:14px">
           <div><label>First name</label><input name="first_name" value="${escapeHtml(row.first_name)}" required></div>
           <div><label>Last name</label><input name="last_name" value="${escapeHtml(row.last_name)}" required></div>
           <div class="full"><label>Username</label><input name="username" value="${username}" required></div>
           <div class="full actions"><button type="submit">Save changes</button><button type="button" class="secondary" data-member-cancel="${id}">Cancel</button></div>
-        </form>
-      </article>`;
+        </form></article>`;
     }).join('');
 
     $('memberRecords').querySelectorAll('[data-member-copy]').forEach(button => button.addEventListener('click', async () => {
-      const row = memberRows.find(item => item.user_id === button.dataset.memberCopy);
-      if (!row) return;
-      const details = [
-        'Name: ' + (row.first_name || '') + ' ' + (row.last_name || ''),
-        'Username: ' + (row.username || ''),
-        'Email: ' + (row.email || ''),
-        'Sign-in: ' + (row.provider || ''),
-        'Status: ' + (row.status || ''),
-        'Registered: ' + (row.created_at || ''),
-        'Last sign-in: ' + (row.last_sign_in_at || ''),
-        'User ID: ' + row.user_id
-      ].join('\n');
-      try { await navigator.clipboard.writeText(details); button.textContent = 'Copied!'; }
-      catch (_) { window.prompt('Copy member details:', details); }
+      const row = memberRows.find(item => item.user_id === button.dataset.memberCopy); if (!row) return;
+      const details = ['Name: ' + row.first_name + ' ' + row.last_name,'Username: ' + row.username,'Email: ' + row.email,
+        'Role: ' + (row.is_owner ? 'Owner' : row.is_admin ? 'Admin' : 'Member'),'Sign-in: ' + row.provider,
+        'Status: ' + row.status,'Registered: ' + row.created_at,'Last sign-in: ' + row.last_sign_in_at,'User ID: ' + row.user_id].join('\n');
+      try { await navigator.clipboard.writeText(details); button.textContent = 'Copied!'; } catch (_) { window.prompt('Copy member details:', details); }
     }));
-
-    $('memberRecords').querySelectorAll('[data-member-edit]').forEach(button => button.addEventListener('click', () => {
-      const form = $('memberRecords').querySelector('[data-member-form="' + button.dataset.memberEdit + '"]');
-      form?.classList.toggle('hidden');
-    }));
-    $('memberRecords').querySelectorAll('[data-member-cancel]').forEach(button => button.addEventListener('click', () => {
-      $('memberRecords').querySelector('[data-member-form="' + button.dataset.memberCancel + '"]')?.classList.add('hidden');
-    }));
+    $('memberRecords').querySelectorAll('[data-member-edit]').forEach(b => b.addEventListener('click', () => $('memberRecords').querySelector('[data-member-form="' + b.dataset.memberEdit + '"]')?.classList.toggle('hidden')));
+    $('memberRecords').querySelectorAll('[data-member-cancel]').forEach(b => b.addEventListener('click', () => $('memberRecords').querySelector('[data-member-form="' + b.dataset.memberCancel + '"]')?.classList.add('hidden')));
     $('memberRecords').querySelectorAll('[data-member-form]').forEach(form => form.addEventListener('submit', async event => {
-      event.preventDefault();
-      const button = form.querySelector('button[type="submit"]');
-      button.disabled = true;
-      const values = Object.fromEntries(new FormData(form).entries());
-      try {
-        await memberAction({ action: 'update', user_id: form.dataset.memberForm, ...values });
-        await loadMembers();
-      } catch (error) { alert('Member update failed: ' + error.message); }
-      finally { button.disabled = false; }
+      event.preventDefault(); const button = form.querySelector('button[type="submit"]'); button.disabled = true;
+      try { await memberAction({ action:'update', user_id:form.dataset.memberForm, ...Object.fromEntries(new FormData(form).entries()) }); await loadMembers(); }
+      catch (error) { alert('Member update failed: ' + error.message); } finally { button.disabled = false; }
     }));
     $('memberRecords').querySelectorAll('[data-member-delete]').forEach(button => button.addEventListener('click', async () => {
-      const row = memberRows.find(item => item.user_id === button.dataset.memberDelete);
-      if (!row) return;
-      const label = row.email || row.username || row.user_id;
-      if (!confirm('کیا آپ واقعی اس ممبر کا اکاؤنٹ مستقل طور پر حذف کرنا چاہتے ہیں؟\n' + label + '\nیہ عمل واپس نہیں ہو سکتا۔')) return;
-      button.disabled = true;
-      try {
-        await memberAction({ action: 'delete', user_id: row.user_id });
-        await loadMembers();
-      } catch (error) { alert('Account delete failed: ' + error.message); button.disabled = false; }
+      const row = memberRows.find(item => item.user_id === button.dataset.memberDelete); if (!row) return;
+      if (!confirm('کیا آپ واقعی اس ممبر کا اکاؤنٹ مستقل طور پر حذف کرنا چاہتے ہیں؟\n' + (row.email || row.username) + '\nیہ عمل واپس نہیں ہو سکتا۔')) return;
+      button.disabled = true; try { await memberAction({action:'delete',user_id:row.user_id}); await loadMembers(); }
+      catch(error) { alert('Account delete failed: ' + error.message); button.disabled = false; }
+    }));
+    $('memberRecords').querySelectorAll('[data-member-promote]').forEach(button => button.addEventListener('click', async () => {
+      const row = memberRows.find(item => item.user_id === button.dataset.memberPromote); if (!row) return;
+      if (additionalAdminCount >= adminLimit) { alert('ایڈمن کی مقررہ حد پوری ہو چکی ہے۔ پہلے Admin Limit بڑھائیں۔'); return; }
+      if (!confirm('کیا آپ ' + (row.email || row.username) + ' کو ایڈمن بنانا چاہتے ہیں؟ اسے ایڈمن ڈیش بورڈ اور حدیثوں کے انتظام تک رسائی مل جائے گی۔')) return;
+      button.disabled = true; try { await memberAction({action:'promote',user_id:row.user_id}); await loadMembers(); }
+      catch(error) { alert('Admin promotion failed: ' + error.message); button.disabled = false; }
+    }));
+    $('memberRecords').querySelectorAll('[data-member-demote]').forEach(button => button.addEventListener('click', async () => {
+      const row = memberRows.find(item => item.user_id === button.dataset.memberDemote); if (!row) return;
+      if (!confirm('کیا آپ ' + (row.email || row.username) + ' کا ایڈمن اختیار ختم کرنا چاہتے ہیں؟')) return;
+      button.disabled = true; try { await memberAction({action:'demote',user_id:row.user_id}); await loadMembers(); }
+      catch(error) { alert('Admin removal failed: ' + error.message); button.disabled = false; }
     }));
   }
 
   async function loadMembers() {
     $('memberRecords').innerHTML = '<p class="muted">Loading members…</p>';
     try {
-      const result = await memberAction({ action: 'list' });
-      memberRows = result.members || [];
-      renderMembers();
-    } catch (error) {
-      $('memberRecords').textContent = error.message;
-      $('memberCount').textContent = 'Could not load members';
-    }
+      const result = await memberAction({action:'list'}); memberRows = result.members || [];
+      adminLimit = Number(result.max_additional_admins ?? 2);
+      additionalAdminCount = Number(result.current_additional_admins ?? 0);
+      $('adminLimitInput').value = adminLimit;
+      $('adminLimitInfo').textContent = additionalAdminCount + ' additional admin(s) active. Current limit: ' + adminLimit + '.';
+      $('memberManagementPanel').classList.remove('hidden'); renderMembers();
+    } catch(error) { $('memberManagementPanel').classList.add('hidden'); console.warn('Owner-only member management:',error.message); }
   }
+
+  $('saveAdminLimit').addEventListener('click', async () => {
+    const limit = Number($('adminLimitInput').value);
+    if (!Number.isInteger(limit) || limit < 0 || limit > 50) { $('adminLimitMessage').textContent = 'حد 0 سے 50 کے درمیان ہونی چاہیے۔'; return; }
+    const button = $('saveAdminLimit'); button.disabled = true; $('adminLimitMessage').textContent = 'Saving…';
+    try { const result = await memberAction({action:'set_limit',max_additional_admins:limit});
+      adminLimit = result.max_additional_admins; $('adminLimitMessage').textContent = 'Admin limit updated successfully.'; await loadMembers();
+    } catch(error) { $('adminLimitMessage').textContent = error.message; } finally { button.disabled = false; }
+  });
 
   $('toggleViewsVisibility').addEventListener('click', () => { siteViewsVisible = !siteViewsVisible; renderSiteViews(); });
   $('refreshSiteViews').addEventListener('click', loadSiteViews);
