@@ -372,8 +372,15 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_AP57pTcBOeoHKO3ec9c23w_KlzyrMdh';
  const PAGE_SIZE = 20;
  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
- // Record each public website page visit. The database allows inserts but hides the view log from visitors.
- db.from('site_views').insert({}).then(({error})=>{if(error) console.warn('Could not record site view:',error.message);});
+ // Count each signed-in non-admin account once. A unique database constraint prevents repeat counts.
+ async function recordUniqueVisitor(user){
+  if(!user?.id) return;
+  const {error}=await db.from('site_views').upsert(
+   {user_id:user.id},
+   {onConflict:'user_id',ignoreDuplicates:true}
+  );
+  if(error) console.warn('Could not record unique visitor:',error.message);
+ }
  const $ = id => document.getElementById(id);
  const state = {allRows:[], filteredRows:[], selected:'all', page:1};
  let currentUser=null;
@@ -710,6 +717,7 @@ async function activateApprovedMember(session){
   if(!session?.user){lockMemberGate('Sign-in could not be completed. Please try again.',true);return;}
   currentUser=session.user;
   setAdminNavVisible(false);
+  await recordUniqueVisitor(session.user);
   // Approval is disabled. A valid Supabase session is enough for website access.
   // Profile data is optional and must never sign the user out.
   const {data:profile}=await db.from('member_profiles').select('first_name,last_name,username').eq('user_id',session.user.id).maybeSingle();
