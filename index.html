@@ -717,7 +717,7 @@ function setAdminNavVisible(isVisible){
 $('adminNavLink').addEventListener('click',event=>{
   if(currentUserIsAdmin) return;
   event.preventDefault();
-  alert('Admin access is restricted. If you would like to become an admin member, please contact the website owner: inaseerrajput@gmail.com. Your public account will remain signed in and open.');
+  alert('Owner Name: Naseer Rajput Contact with Email: inaseerrajput@gmail.com');
 });
 async function activateApprovedMember(session){
   if(!session?.user){lockMemberGate('Sign-in could not be completed. Please try again.',true);return;}
