@@ -43,6 +43,9 @@ button:hover{transform:translateY(-1px);filter:brightness(1.05)}
 footer{padding:32px 12px}
 @media(max-width:650px){main{margin:20px auto 40px;padding:0 14px}.panel{padding:19px}header{padding:16px 14px}.admin-brand img{width:68px;height:68px}.admin-brand{gap:10px}}
 
+
+.site-views-value{font-size:clamp(25px,4vw,34px);font-weight:800;letter-spacing:.5px;color:var(--green);min-width:80px;text-align:center}
+#toggleViewsVisibility{min-width:100px}
 </style>
 </head>
 <body>
@@ -76,6 +79,16 @@ footer{padding:32px 12px}
       </form>
       <div id="formMessage" role="status" aria-live="polite"></div>
     </div>
+    <div class="panel" style="margin-top:22px" id="siteViewsPanel">
+      <div class="topline">
+        <div><h2>Website Views</h2><div class="small">Total visits to the public website</div></div>
+        <div class="toolbar">
+          <strong id="siteViewsValue" class="site-views-value">Loading…</strong>
+          <button id="toggleViewsVisibility" class="secondary" type="button" aria-label="Hide website views" aria-pressed="false">👁 Hide</button>
+          <button id="refreshSiteViews" class="secondary" type="button">Refresh</button>
+        </div>
+      </div>
+    </div>
     <div class="panel" style="margin-top:22px">
       <div class="topline"><div><h2>Saved Hadiths</h2><div id="recordCount" class="small">Loading…</div></div><div class="toolbar"><input id="filterInput" type="search" placeholder="Filter by book or number"><button id="refreshButton" class="secondary" type="button">Refresh</button></div></div>
       <div id="records"><p class="muted">Loading records…</p></div>
@@ -102,8 +115,31 @@ footer{padding:32px 12px}
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   const $ = id => document.getElementById(id);
   let hadithRows = [];
+  let siteViewsCount = null;
+  let siteViewsVisible = true;
   const showMessage = (node, message, isError=false) => { node.className = message ? `message${isError?' error':''}` : ''; node.textContent = message; };
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+  function renderSiteViews() {
+    $('siteViewsValue').textContent = siteViewsVisible
+      ? (siteViewsCount === null ? 'Loading…' : siteViewsCount.toLocaleString())
+      : '••••••';
+    $('toggleViewsVisibility').textContent = siteViewsVisible ? '👁 Hide' : '👁 Show';
+    $('toggleViewsVisibility').setAttribute('aria-label', siteViewsVisible ? 'Hide website views' : 'Show website views');
+    $('toggleViewsVisibility').setAttribute('aria-pressed', String(!siteViewsVisible));
+  }
+
+  async function loadSiteViews() {
+    $('siteViewsValue').textContent = 'Loading…';
+    const { count, error } = await db.from('site_views').select('id', { count: 'exact', head: true });
+    if (error) {
+      $('siteViewsValue').textContent = 'Unavailable';
+      console.error('Could not load website views:', error.message);
+      return;
+    }
+    siteViewsCount = count ?? 0;
+    renderSiteViews();
+  }
 
   async function checkAdminAndShow(session) {
     if (!session) { $('dashboard').classList.add('hidden'); $('loginPanel').classList.remove('hidden'); return; }
@@ -116,6 +152,7 @@ footer{padding:32px 12px}
     }
     $('loginPanel').classList.add('hidden'); $('dashboard').classList.remove('hidden');
     $('adminEmail').textContent = session.user.email || '';
+    await loadSiteViews();
     await loadHadiths();
     await loadComments();
     await loadMembers();
@@ -245,6 +282,8 @@ footer{padding:32px 12px}
     await loadMembers();
   }
 
+  $('toggleViewsVisibility').addEventListener('click', () => { siteViewsVisible = !siteViewsVisible; renderSiteViews(); });
+  $('refreshSiteViews').addEventListener('click', loadSiteViews);
   $('refreshMembers').addEventListener('click',loadMembers);
   $('filterInput').addEventListener('input', renderRows);
   $('refreshButton').addEventListener('click', loadHadiths);
