@@ -308,7 +308,8 @@ footer{padding:32px 12px}
         <h3>${name} <span class="small">· ${escapeHtml(role)} · ${status}</span></h3>
         <p>Email: <strong>${email}</strong></p><p>Username: @${username} · Sign-in: ${provider}</p>
         <p class="small">Registered: ${registered} · Last sign-in: ${lastSeen}</p>
-        <div class="actions"><button type="button" class="secondary" data-member-copy="${id}">Copy details</button>${roleAction}${editDelete}</div>
+        <div class="actions" data-member-actions="${id}"><button type="button" class="secondary" data-member-copy="${id}">Copy details</button>${roleAction}${editDelete}<button type="button" class="secondary" data-member-actions-cancel="${id}">Cancel</button></div>
+        <div class="actions hidden" data-member-actions-show="${id}"><button type="button" class="secondary" data-member-actions-open="${id}">Show actions</button></div>
         <form class="grid hidden" data-member-form="${id}" style="margin-top:14px">
           <div><label>First name</label><input name="first_name" value="${escapeHtml(row.first_name)}" required></div>
           <div><label>Last name</label><input name="last_name" value="${escapeHtml(row.last_name)}" required></div>
@@ -323,6 +324,14 @@ footer{padding:32px 12px}
         'Role: ' + (row.is_owner ? 'Owner' : row.is_admin ? 'Admin' : 'Member'),'Sign-in: ' + row.provider,
         'Status: ' + row.status,'Registered: ' + row.created_at,'Last sign-in: ' + row.last_sign_in_at,'User ID: ' + row.user_id].join('\n');
       try { await navigator.clipboard.writeText(details); button.textContent = 'Copied!'; } catch (_) { window.prompt('Copy member details:', details); }
+    }));
+    $('memberRecords').querySelectorAll('[data-member-actions-cancel]').forEach(b => b.addEventListener('click', () => {
+      $('memberRecords').querySelector('[data-member-actions="' + b.dataset.memberActionsCancel + '"]')?.classList.add('hidden');
+      $('memberRecords').querySelector('[data-member-actions-show="' + b.dataset.memberActionsCancel + '"]')?.classList.remove('hidden');
+    }));
+    $('memberRecords').querySelectorAll('[data-member-actions-open]').forEach(b => b.addEventListener('click', () => {
+      $('memberRecords').querySelector('[data-member-actions-show="' + b.dataset.memberActionsOpen + '"]')?.classList.add('hidden');
+      $('memberRecords').querySelector('[data-member-actions="' + b.dataset.memberActionsOpen + '"]')?.classList.remove('hidden');
     }));
     $('memberRecords').querySelectorAll('[data-member-edit]').forEach(b => b.addEventListener('click', () => $('memberRecords').querySelector('[data-member-form="' + b.dataset.memberEdit + '"]')?.classList.toggle('hidden')));
     $('memberRecords').querySelectorAll('[data-member-cancel]').forEach(b => b.addEventListener('click', () => {
