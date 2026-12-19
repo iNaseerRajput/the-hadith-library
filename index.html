@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="The Hadith Library — search and study Prophetic Hadith with references.">
+<meta name="theme-color" content="#064b3e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hadith Library">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/images/hadith-library-3d-logo.png.jpg">
 <title>The Hadith Library | Prophetic Hadith</title>
 <link rel="icon" type="image/jpeg" href="assets/images/hadith-library-3d-logo.png.jpg">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -240,6 +246,7 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
 .social-login.facebook-login:hover{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 .social-login.facebook-login .facebook-mark{background:transparent!important;color:#1877f2!important}
 .social-login:focus-visible{outline:3px solid #e7ca83;outline-offset:3px}
+.install-app-button{border:1px solid #f0d69e;background:#f0d69e;color:#064b3e;border-radius:24px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}.install-app-button:hover{background:#fff2cf}
 </style>
 </head>
 <body class="auth-locked">
@@ -291,7 +298,7 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
 
 <header id="home"><div class="top">
  <div class="brand"><div class="mark"><img src="assets/images/hadith-library-3d-logo.png.jpg" alt="The Hadith Library 3D logo"></div><div><h1>The Hadith Library</h1><p class="tagline">Study and Search the Prophetic Hadith</p><div class="small" style="color:#f0d69e">Knowledge · Research · References</div></div></div>
- <nav aria-label="Main navigation"><a href="#home">Home</a><a href="#books">Hadith Books</a><a href="#hadiths">Hadith</a><a href="#social">Social Media</a><a href="admin.html" id="adminNavLink" hidden>Admin</a><button id="signOutButton" type="button">Sign Out</button></nav>
+ <nav aria-label="Main navigation"><a href="#home">Home</a><a href="#books">Hadith Books</a><a href="#hadiths">Hadith</a><a href="#social">Social Media</a><a href="admin.html" id="adminNavLink" hidden>Admin</a><button id="installAppButton" class="install-app-button" type="button">Install App</button><button id="signOutButton" type="button">Sign Out</button></nav>
 </div></header>
 <main>
 <section class="welcome-banner" aria-label="Welcome to The Hadith Library">
@@ -816,6 +823,36 @@ db.auth.getSession().then(async({data,error})=>{
 }).finally(()=>siteLoader?.classList.add('is-hidden'));
 db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')lockMemberGate('You have signed out.');});
 
+})();
+</script>
+<script>
+(()=> {
+  const installButton=document.getElementById('installAppButton');
+  let installPrompt=null;
+  const isStandalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+  if(isStandalone){installButton.textContent='App Installed';installButton.disabled=true;}
+  window.addEventListener('beforeinstallprompt',event=>{
+    event.preventDefault();
+    installPrompt=event;
+    installButton.hidden=false;
+    installButton.textContent='Install App';
+  });
+  installButton.addEventListener('click',async()=>{
+    if(isStandalone){return;}
+    if(installPrompt){
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt=null;
+      return;
+    }
+    const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    alert(isIOS
+      ? 'To install The Hadith Library: tap the Share button in Safari, then choose “Add to Home Screen”.'
+      : 'To install The Hadith Library: open your browser menu (⋮) and choose “Install app” or “Add to Home screen”.');
+  });
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(()=>{}));
+  }
 })();
 </script>
 </body>
