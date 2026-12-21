@@ -204,6 +204,8 @@ header nav a{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,
 .loader-emblem img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%;backface-visibility:visible}
 .loader-caption{color:#f4d58b;font-weight:800;font-size:clamp(18px,3vw,23px);letter-spacing:.5px}
 .loader-subtitle{color:#e5efe9;font-size:14px;letter-spacing:2px;text-transform:uppercase}
+.loader-subtitle::after{content:"";display:inline-block;min-width:1.5em;text-align:left;animation:loading-dots 1.2s steps(1,end) infinite}
+@keyframes loading-dots{0%,24%{content:""}25%,49%{content:"."}50%,74%{content:".."}75%,100%{content:"..."}}
 @keyframes loader-globe-spin{from{transform:perspective(850px) rotateY(0deg)}to{transform:perspective(850px) rotateY(360deg)}}
 @media(prefers-reduced-motion:reduce){.loader-emblem{animation:none}}
 
@@ -293,7 +295,7 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
 \n<div id="siteLoader" class="site-loader" role="status" aria-live="polite" aria-label="Loading The Hadith Library">
  <div class="loader-emblem"><img src="assets/images/hadith-library-3d-logo.png.jpg" alt="The Hadith Library 3D logo"></div>
  <div class="loader-caption">The Hadith Library</div>
- <div class="loader-subtitle">Loading…</div>
+ <div class="loader-subtitle">Loading</div>
 </div>
 
 <header id="home"><div class="top">
