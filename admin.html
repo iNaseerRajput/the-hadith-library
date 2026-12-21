@@ -47,7 +47,18 @@ footer{padding:32px 12px}
 
 
 .site-views-value{font-size:clamp(25px,4vw,34px);font-weight:800;letter-spacing:.5px;color:var(--green);min-width:80px;text-align:center}
+
 #toggleViewsVisibility{min-width:100px}
+.video-admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px}
+.video-admin-card{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#fff;min-width:0}
+.video-admin-thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#e8eee9}
+.video-admin-card h3{font-size:16px;line-height:1.4;margin:12px 13px 6px;overflow-wrap:anywhere}
+.video-admin-card .video-admin-meta{margin:0 13px 10px;color:var(--muted);font-size:13px}
+.video-admin-card .actions{padding:0 13px 13px;margin-top:8px}
+.video-admin-pager{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:760px){.video-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.video-admin-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -111,6 +122,11 @@ footer{padding:32px 12px}
       </form>
       <div id="videoHadithMessage" role="status" aria-live="polite"></div>
       <div id="videoHadithRecords"><p class="muted">Loading videos…</p></div>
+      <div id="adminVideoPager" class="video-admin-pager hidden">
+        <button id="adminVideoPrev" class="secondary" type="button">Previous</button>
+        <span id="adminVideoPageLabel" class="small" aria-live="polite">Page 1 of 1</span>
+        <button id="adminVideoNext" class="secondary" type="button">Next</button>
+      </div>
     </div>
     <div class="panel" style="margin-top:22px">
       <div class="topline"><div><h2>Comment Moderation</h2><div id="commentCount" class="small">Loading comments…</div></div><button id="refreshComments" class="secondary" type="button">Refresh comments</button></div>
@@ -271,15 +287,35 @@ footer{padding:32px 12px}
     $('saveVideoHadith').textContent='Save Video Hadith';
     $('cancelVideoHadithEdit').classList.add('hidden');
   }
+  let adminVideoPage = 1;
+  const adminVideosPerPage = 3;
   function renderVideoHadithRows() {
-    $('videoHadithCount').textContent = videoHadithRows.length + ' video(s)';
-    if (!videoHadithRows.length) { $('videoHadithRecords').innerHTML='<p class="muted">No video Hadiths added yet.</p>'; return; }
-    $('videoHadithRecords').innerHTML=videoHadithRows.map(row=>`<article class="record">
-      <h3>${escapeHtml(row.title)} <span class="small">· ${row.is_published?'Published':'Hidden'}</span></h3>
-      <p>${escapeHtml(row.collection||'')} ${row.hadith_number?'· Hadith '+escapeHtml(row.hadith_number):''}</p>
-      <p><a href="${escapeHtml(row.youtube_url)}" target="_blank" rel="noopener noreferrer">Open YouTube video</a></p>
-      <div class="actions"><button type="button" class="secondary" data-video-edit="${row.id}">Edit</button><button type="button" class="danger" data-video-delete="${row.id}">Delete</button></div>
-    </article>`).join('');
+    const total = videoHadithRows.length;
+    const pages = Math.max(1, Math.ceil(total / adminVideosPerPage));
+    adminVideoPage = Math.min(Math.max(1, adminVideoPage), pages);
+    $('videoHadithCount').textContent = total + ' video(s) · 3 per page';
+    if (!total) {
+      $('videoHadithRecords').innerHTML='<p class="muted">No video Hadiths added yet.</p>';
+      $('adminVideoPager').classList.add('hidden');
+      return;
+    }
+    const start = (adminVideoPage - 1) * adminVideosPerPage;
+    const visibleRows = videoHadithRows.slice(start, start + adminVideosPerPage);
+    $('videoHadithRecords').innerHTML='<div class="video-admin-grid">'+visibleRows.map(row=>{
+      const thumb = 'https://img.youtube.com/vi/' + encodeURIComponent(row.youtube_video_id || extractYouTubeId(row.youtube_url) || '') + '/hqdefault.jpg';
+      return `<article class="video-admin-card">
+        <a href="${escapeHtml(row.youtube_url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(row.title)} on YouTube">
+          <img class="video-admin-thumb" src="${thumb}" alt="${escapeHtml(row.title)} thumbnail" loading="lazy" onerror="this.src='https://img.youtube.com/vi/${encodeURIComponent(row.youtube_video_id || '')}/mqdefault.jpg'">
+        </a>
+        <h3>${escapeHtml(row.title)}</h3>
+        <p class="video-admin-meta">${escapeHtml(row.collection||'')}${row.hadith_number?' · Hadith '+escapeHtml(row.hadith_number):''} · ${row.is_published?'Published':'Hidden'}</p>
+        <div class="actions"><button type="button" class="secondary" data-video-edit="${escapeHtml(row.id)}">Edit</button><button type="button" class="danger" data-video-delete="${escapeHtml(row.id)}">Delete</button></div>
+      </article>`;
+    }).join('')+'</div>';
+    $('adminVideoPager').classList.toggle('hidden', pages <= 1);
+    $('adminVideoPageLabel').textContent = 'Page ' + adminVideoPage + ' of ' + pages;
+    $('adminVideoPrev').disabled = adminVideoPage <= 1;
+    $('adminVideoNext').disabled = adminVideoPage >= pages;
     $('videoHadithRecords').querySelectorAll('[data-video-edit]').forEach(button=>button.addEventListener('click',()=>{
       const row=videoHadithRows.find(item=>String(item.id)===button.dataset.videoEdit); if(!row)return;
       $('videoHadithId').value=row.id; $('videoHadithTitle').value=row.title||'';
@@ -297,6 +333,8 @@ footer{padding:32px 12px}
       showMessage($('videoHadithMessage'),'Video Hadith deleted.'); await loadVideoHadiths();
     }));
   }
+  $('adminVideoPrev').addEventListener('click',()=>{if(adminVideoPage>1){adminVideoPage--;renderVideoHadithRows();}});
+  $('adminVideoNext').addEventListener('click',()=>{const pages=Math.ceil(videoHadithRows.length/adminVideosPerPage);if(adminVideoPage<pages){adminVideoPage++;renderVideoHadithRows();}});
   async function loadVideoHadiths() {
     $('videoHadithRecords').innerHTML='<p class="muted">Loading videos…</p>';
     const {data,error}=await db.from('video_hadiths').select('*').order('created_at',{ascending:false}).limit(200);
