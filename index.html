@@ -664,7 +664,7 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
     <span class="video-hadith-play" aria-hidden="true">▶</span>
    </a>
    <div class="video-hadith-copy"><h3>${escapeHtml(row.title)}</h3>
-    ${row.description?`<p>${escapeHtml(row.description)}</p>`:''}
+
     ${row.collection||row.hadith_number?`<p>${escapeHtml([row.collection,row.hadith_number?'Hadith '+row.hadith_number:''].filter(Boolean).join(' · '))}</p>`:''}
     ${row.reference?`<p><strong>Reference:</strong> ${escapeHtml(row.reference)}</p>`:''}
    </div></article>`).join('');
