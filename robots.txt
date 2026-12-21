@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://inaseerrajput.github.io/the-hadith-library/sitemap.xml
+Sitemap: https://inaseerrajput.github.io/the-hadith-library/sitemap.txt
