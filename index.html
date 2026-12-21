@@ -897,7 +897,7 @@ $('memberSignIn').addEventListener('submit',async event=>{
 });
 const TURNSTILE_SITE_KEY = '0x4AAAAAAGwWbKbBSm7k0lHf';
 let captchaToken=null,turnstileWidgetId=null;
-let loginPhoneIti=null,signupPhoneIti=null,pendingLoginPhone=null,pendingSignupPhone=null;
+let loginPhoneIti=null,signupPhoneIti=null,pendingLoginPhone=null,pendingSignupPhone=null,phoneInputsReady=Promise.resolve();
 function gateMessage(message,isError=false){
  $('memberGateMessage').textContent=message;
  $('memberGateMessage').className='gate-message'+(isError?' error':'');
@@ -925,6 +925,7 @@ function initInternationalPhoneInputs(){
  };
  loginPhoneIti=window.intlTelInput($('memberLoginPhone'),options);
  signupPhoneIti=window.intlTelInput($('memberSignUpPhone'),options);
+ phoneInputsReady=Promise.all([loginPhoneIti.promise,signupPhoneIti.promise]);
 }
 initInternationalPhoneInputs();
 function getValidInternationalNumber(instance){
@@ -939,6 +940,7 @@ function setPhoneButtonsEnabled(enabled){
 }
 async function requestPhoneOtp(flow){
  const isSignup=flow==='signup';
+ try{await phoneInputsReady;}catch(e){gateMessage('Phone number tools could not load. Please refresh the page.',true);return;}
  const instance=isSignup?signupPhoneIti:loginPhoneIti;
  const phone=getValidInternationalNumber(instance);
  if(!phone){gateMessage('Please choose your country and enter a valid mobile number.',true);return;}
