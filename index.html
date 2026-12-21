@@ -251,6 +251,9 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
 .install-app-button{border:1px solid #f0d69e;background:#f0d69e;color:#064b3e;border-radius:24px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}.install-app-button:hover{background:#fff2cf}
 
 .video-hadith-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+#videoHadithPager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px}
+#videoHadithPager[hidden]{display:none!important}
+#videoHadithPager button:disabled{opacity:.45;cursor:not-allowed}
 .video-hadith-card{overflow:hidden;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(0,0,0,.07)}
 .video-hadith-thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;background:#102c25}
 .video-hadith-thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
@@ -342,6 +345,11 @@ body.video-detail-mode main>section:not(#videoDetailPage){display:none!important
 <section id="video-hadiths" class="panel" style="margin-top:24px">
  <div class="section-title"><h2>Video Hadiths</h2><span class="small">Watch and learn from selected Hadith videos</span></div>
  <div id="publicVideoHadiths" class="video-hadith-grid"><div class="empty">Loading video Hadiths…</div></div>
+ <div id="videoHadithPager" class="pager" hidden>
+  <button id="videoPrevPage" class="secondary" type="button" disabled>Previous</button>
+  <span id="videoPageLabel">Page 1</span>
+  <button id="videoNextPage" class="secondary" type="button" disabled>Next</button>
+ </div>
 </section>
 
 <section class="panel comment-panel" id="comments">
@@ -670,10 +678,11 @@ body.video-detail-mode main>section:not(#videoDetailPage){display:none!important
  async function loadVideoHadiths(){
   const container=$('publicVideoHadiths');
   if(!container) return;
+  const pager=$('videoHadithPager');
   container.innerHTML='<div class="empty">Loading video Hadiths…</div>';
   const {data,error}=await db.from('video_hadiths').select('id,title,youtube_video_id,description,collection,hadith_number,reference').eq('is_published',true).order('created_at',{ascending:false});
-  if(error){console.error('Video Hadiths could not load:',error);container.innerHTML='<div class="empty">Video Hadiths are temporarily unavailable.</div>';return;}
-  if(!data?.length){container.innerHTML='<div class="empty">No video Hadiths have been added yet. Please visit again soon.</div>';return;}
+  if(error){console.error('Video Hadiths could not load:',error);container.innerHTML='<div class="empty">Video Hadiths are temporarily unavailable.</div>';if(pager)pager.hidden=true;return;}
+  if(!data?.length){container.innerHTML='<div class="empty">No video Hadiths have been added yet. Please visit again soon.</div>';if(pager)pager.hidden=true;return;}
   const requestedVideo=new URLSearchParams(window.location.search).get('video');
   if(requestedVideo){
    const row=data.find(item=>item.youtube_video_id===requestedVideo);
@@ -693,19 +702,37 @@ body.video-detail-mode main>section:not(#videoDetailPage){display:none!important
      ${row.reference?`<p><strong>Reference:</strong> ${escapeHtml(row.reference)}</p>`:''}
     </div>
     <a class="video-detail-open" href="https://www.youtube.com/watch?v=${encodeURIComponent(row.youtube_video_id)}" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>`;
+   if(pager)pager.hidden=true;
    return;
   }
-  container.innerHTML=data.map(row=>`<article class="video-hadith-card">
-   <a class="video-hadith-thumb" href="?video=${encodeURIComponent(row.youtube_video_id)}" aria-label="Open video page for ${escapeHtml(row.title)}">
-    <img src="https://i.ytimg.com/vi/${encodeURIComponent(row.youtube_video_id)}/hqdefault.jpg" alt="${escapeHtml(row.title)} thumbnail" loading="lazy">
-    <span class="video-hadith-play" aria-hidden="true">▶</span>
-   </a>
-   <div class="video-hadith-copy"><h3><a href="?video=${encodeURIComponent(row.youtube_video_id)}">${escapeHtml(row.title)}</a></h3>
-    ${row.collection||row.hadith_number?`<p>${escapeHtml([row.collection,row.hadith_number?'Hadith '+row.hadith_number:''].filter(Boolean).join(' · '))}</p>`:''}
-    ${row.reference?`<p><strong>Reference:</strong> ${escapeHtml(row.reference)}</p>`:''}
-   </div></article>`).join('');
+  const perPage=3;
+  let page=1;
+  const renderPage=()=>{
+   const totalPages=Math.max(1,Math.ceil(data.length/perPage));
+   const visible=data.slice((page-1)*perPage,page*perPage);
+   container.innerHTML=visible.map(row=>`<article class="video-hadith-card">
+    <a class="video-hadith-thumb" href="?video=${encodeURIComponent(row.youtube_video_id)}" aria-label="Open video page for ${escapeHtml(row.title)}">
+     <img src="https://i.ytimg.com/vi/${encodeURIComponent(row.youtube_video_id)}/hqdefault.jpg" alt="${escapeHtml(row.title)} thumbnail" loading="lazy">
+     <span class="video-hadith-play" aria-hidden="true">▶</span>
+    </a>
+    <div class="video-hadith-copy"><h3><a href="?video=${encodeURIComponent(row.youtube_video_id)}">${escapeHtml(row.title)}</a></h3>
+     ${row.collection||row.hadith_number?`<p>${escapeHtml([row.collection,row.hadith_number?'Hadith '+row.hadith_number:''].filter(Boolean).join(' · '))}</p>`:''}
+     ${row.reference?`<p><strong>Reference:</strong> ${escapeHtml(row.reference)}</p>`:''}
+    </div></article>`).join('');
+   if(pager){
+    pager.hidden=totalPages<=1;
+    $('videoPageLabel').textContent=`Page ${page} of ${totalPages}`;
+    $('videoPrevPage').disabled=page===1;
+    $('videoNextPage').disabled=page===totalPages;
+   }
+  };
+  if(pager){
+   $('videoPrevPage').onclick=()=>{if(page>1){page--;renderPage();}};
+   $('videoNextPage').onclick=()=>{if(page<Math.ceil(data.length/perPage)){page++;renderPage();}};
+  }
+  renderPage();
  }
- 
+
  async function loadRatingSummary() {
   const summary = $('ratingSummary');
   try {
