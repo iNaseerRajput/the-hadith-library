@@ -932,7 +932,7 @@ function getValidInternationalNumber(instance){
  if(!instance || !instance.getNumber) return null;
  if(!instance.isValidNumber()) return null;
  const number=instance.getNumber();
- return /^\\+[1-9]\\d{6,14}$/.test(number)?number:null;
+ return /^\+[1-9]\d{6,14}$/.test(number)?number:null;
 }
 function setPhoneButtonsEnabled(enabled){
  $('sendLoginPhoneOtp').disabled=!enabled;
@@ -972,7 +972,7 @@ async function verifyPhoneOtp(flow){
  const phone=isSignup?pendingSignupPhone:pendingLoginPhone;
  const token=$(isSignup?'memberSignUpPhoneOtp':'memberLoginPhoneOtp').value.trim();
  if(!phone){gateMessage('Please request a new SMS code first.',true);return;}
- if(!/^\\d{6}$/.test(token)){gateMessage('Please enter the 6-digit code sent to your phone.',true);return;}
+ if(!/^\d{6}$/.test(token)){gateMessage('Please enter the 6-digit code sent to your phone.',true);return;}
  const button=$(isSignup?'verifySignupPhoneOtp':'verifyLoginPhoneOtp');
  button.disabled=true;button.textContent='Verifying…';
  const {data,error}=await db.auth.verifyOtp({phone,token,type:'sms'});
