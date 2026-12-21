@@ -250,10 +250,13 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
 .social-login:focus-visible{outline:3px solid #e7ca83;outline-offset:3px}
 .install-app-button{border:1px solid #f0d69e;background:#f0d69e;color:#064b3e;border-radius:24px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}.install-app-button:hover{background:#fff2cf}
 
-.video-hadith-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
-.video-hadith-card{overflow:hidden;border:1px solid var(--line);border-radius:15px;background:#fff}
-.video-hadith-frame{display:block;width:100%;aspect-ratio:16/9;border:0;background:#102c25}
-.video-hadith-copy{padding:14px 16px}.video-hadith-copy h3{margin:0 0 7px;color:var(--deep);font-size:18px}
+.video-hadith-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+.video-hadith-card{overflow:hidden;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(0,0,0,.07)}
+.video-hadith-thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;background:#102c25}
+.video-hadith-thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
+.video-hadith-thumb:hover img{transform:scale(1.035)}
+.video-hadith-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:44px;border-radius:13px;background:rgba(190,0,0,.94);display:grid;place-items:center;color:#fff;font-size:25px;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.video-hadith-copy{padding:13px 15px}.video-hadith-copy h3{margin:0 0 7px;color:var(--deep);font-size:17px;line-height:1.45}
 .video-hadith-copy p{margin:5px 0;color:var(--muted);white-space:pre-wrap}
 </style>
 </head>
@@ -656,7 +659,10 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
   if(error){console.error('Video Hadiths could not load:',error);container.innerHTML='<div class="empty">Video Hadiths are temporarily unavailable.</div>';return;}
   if(!data?.length){container.innerHTML='<div class="empty">No video Hadiths have been added yet. Please visit again soon.</div>';return;}
   container.innerHTML=data.map(row=>`<article class="video-hadith-card">
-   <iframe class="video-hadith-frame" src="https://www.youtube-nocookie.com/embed/${escapeHtml(row.youtube_video_id)}" title="${escapeHtml(row.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+   <a class="video-hadith-thumb" href="https://www.youtube.com/watch?v=${encodeURIComponent(row.youtube_video_id)}" target="_blank" rel="noopener noreferrer" aria-label="Watch ${escapeHtml(row.title)} on YouTube">
+    <img src="https://i.ytimg.com/vi/${encodeURIComponent(row.youtube_video_id)}/hqdefault.jpg" alt="${escapeHtml(row.title)} thumbnail" loading="lazy">
+    <span class="video-hadith-play" aria-hidden="true">▶</span>
+   </a>
    <div class="video-hadith-copy"><h3>${escapeHtml(row.title)}</h3>
     ${row.description?`<p>${escapeHtml(row.description)}</p>`:''}
     ${row.collection||row.hadith_number?`<p>${escapeHtml([row.collection,row.hadith_number?'Hadith '+row.hadith_number:''].filter(Boolean).join(' · '))}</p>`:''}
