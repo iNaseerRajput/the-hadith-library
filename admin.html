@@ -142,11 +142,10 @@ footer{padding:32px 12px}
           <div><strong>Google</strong><div class="site-views-value" id="providerGoogle">—</div></div>
           <div><strong>Facebook</strong><div class="site-views-value" id="providerFacebook">—</div></div>
           <div><strong>Email / Password</strong><div class="site-views-value" id="providerEmail">—</div></div>
-          <div><strong>Phone OTP</strong><div class="site-views-value" id="providerPhone">—</div></div>
           <div><strong>Other Providers</strong><div class="site-views-value" id="providerOther">—</div></div>
         </div>
       </div>
-      <div class="topline"><div><h2>Member & Admin Management</h2><div id="memberCount" class="small">Loading members…</div></div><div class="toolbar"><input id="memberSearch" type="search" placeholder="Search name, username, email or phone"><button id="refreshMembers" class="secondary" type="button">Refresh members</button></div></div>
+      <div class="topline"><div><h2>Member & Admin Management</h2><div id="memberCount" class="small">Loading members…</div></div><div class="toolbar"><input id="memberSearch" type="search" placeholder="Search name, username or email"><button id="refreshMembers" class="secondary" type="button">Refresh members</button></div></div>
       <p class="muted">ایڈمن بنانے، ہٹانے اور ایڈمن کی حد تبدیل کرنے کا اختیار صرف ویب سائٹ کے مالک کے پاس ہے۔ اضافی ایڈمنز کو ایڈمن ڈیش بورڈ اور حدیثوں کے انتظام تک رسائی ملے گی، لیکن ممبران اور ایڈمن کی حد کا انتظام صرف آپ کر سکیں گے۔</p>
       <div class="record">
         <h3>Admin Limit (صرف مالک کے لیے)</h3>
@@ -412,7 +411,7 @@ footer{padding:32px 12px}
   let memberRows = [];
   let adminLimit = 2;
   let additionalAdminCount = 0;
-  let providerCounts = { total: 0, google: 0, facebook: 0, email: 0, phone: 0, other: 0 };
+  let providerCounts = { total: 0, google: 0, facebook: 0, email: 0, other: 0 };
 
   async function memberAction(payload) {
     const { data, error } = await db.functions.invoke('owner-member-management', { body: payload });
@@ -423,13 +422,13 @@ footer{padding:32px 12px}
 
   function renderMembers() {
     const query = ($('memberSearch')?.value || '').trim().toLowerCase();
-    const rows = memberRows.filter(row => [row.first_name,row.last_name,row.username,row.email,row.phone,row.provider,row.status]
+    const rows = memberRows.filter(row => [row.first_name,row.last_name,row.username,row.email,row.provider,row.status]
       .some(value => String(value || '').toLowerCase().includes(query)));
     $('memberCount').textContent = rows.length + ' shown · ' + memberRows.length + ' registered members';
     if (!rows.length) { $('memberRecords').innerHTML = '<p class="muted">No members found.</p>'; return; }
     $('memberRecords').innerHTML = rows.map(row => {
       const id = escapeHtml(row.user_id), name = escapeHtml((row.first_name || '') + ' ' + (row.last_name || ''));
-      const email = escapeHtml(row.email || 'Email not available'), phone = escapeHtml(row.phone || 'Phone not available'), username = escapeHtml(row.username || '');
+      const email = escapeHtml(row.email || 'Email not available'), username = escapeHtml(row.username || '');
       const registered = row.created_at ? escapeHtml(new Date(row.created_at).toLocaleString()) : 'Not available';
       const lastSeen = row.last_sign_in_at ? escapeHtml(new Date(row.last_sign_in_at).toLocaleString()) : 'Not signed in yet';
       const provider = escapeHtml(row.provider || 'email'), status = escapeHtml(row.status || 'active');
@@ -441,7 +440,7 @@ footer{padding:32px 12px}
         '<button type="button" data-member-edit="' + id + '">Edit details</button><button type="button" class="danger" data-member-delete="' + id + '">Delete account</button>';
       return `<article class="record" data-member-card="${id}">
         <h3>${name} <span class="small">· ${escapeHtml(role)} · ${status}</span></h3>
-        <p>Email: <strong>${email}</strong></p><p>Phone: <strong>${phone}</strong></p><p>Username: @${username} · Sign-in: ${provider}</p>
+        <p>Email: <strong>${email}</strong></p><p>Username: @${username} · Sign-in: ${provider}</p>
         <p class="small">Registered: ${registered} · Last sign-in: ${lastSeen}</p>
         <div class="actions" data-member-actions="${id}"><button type="button" class="secondary" data-member-copy="${id}">Copy details</button>${roleAction}${editDelete}<button type="button" class="secondary" data-member-actions-cancel="${id}">Cancel</button></div>
         <div class="actions hidden" data-member-actions-show="${id}"><button type="button" class="secondary" data-member-actions-open="${id}">Show actions</button></div>
@@ -455,7 +454,7 @@ footer{padding:32px 12px}
 
     $('memberRecords').querySelectorAll('[data-member-copy]').forEach(button => button.addEventListener('click', async () => {
       const row = memberRows.find(item => item.user_id === button.dataset.memberCopy); if (!row) return;
-      const details = ['Name: ' + row.first_name + ' ' + row.last_name,'Username: ' + row.username,'Email: ' + row.email,'Phone: ' + row.phone,
+      const details = ['Name: ' + row.first_name + ' ' + row.last_name,'Username: ' + row.username,'Email: ' + row.email,
         'Role: ' + (row.is_owner ? 'Owner' : row.is_admin ? 'Admin' : 'Member'),'Sign-in: ' + row.provider,
         'Status: ' + row.status,'Registered: ' + row.created_at,'Last sign-in: ' + row.last_sign_in_at,'User ID: ' + row.user_id].join('\n');
       try { await navigator.clipboard.writeText(details); button.textContent = 'Copied!'; } catch (_) { window.prompt('Copy member details:', details); }
@@ -514,7 +513,6 @@ footer{padding:32px 12px}
       $('providerGoogle').textContent = Number(providerCounts.google || 0).toLocaleString();
       $('providerFacebook').textContent = Number(providerCounts.facebook || 0).toLocaleString();
       $('providerEmail').textContent = Number(providerCounts.email || 0).toLocaleString();
-      $('providerPhone').textContent = Number(providerCounts.phone || 0).toLocaleString();
       $('providerOther').textContent = Number(providerCounts.other || 0).toLocaleString();
       adminLimit = Number(result.max_additional_admins ?? 2);
       additionalAdminCount = Number(result.current_additional_admins ?? 0);
