@@ -249,6 +249,12 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
 .social-login.facebook-login .facebook-mark{background:transparent!important;color:#1877f2!important}
 .social-login:focus-visible{outline:3px solid #e7ca83;outline-offset:3px}
 .install-app-button{border:1px solid #f0d69e;background:#f0d69e;color:#064b3e;border-radius:24px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}.install-app-button:hover{background:#fff2cf}
+
+.video-hadith-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.video-hadith-card{overflow:hidden;border:1px solid var(--line);border-radius:15px;background:#fff}
+.video-hadith-frame{display:block;width:100%;aspect-ratio:16/9;border:0;background:#102c25}
+.video-hadith-copy{padding:14px 16px}.video-hadith-copy h3{margin:0 0 7px;color:var(--deep);font-size:18px}
+.video-hadith-copy p{margin:5px 0;color:var(--muted);white-space:pre-wrap}
 </style>
 </head>
 <body class="auth-locked">
@@ -300,7 +306,7 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
 
 <header id="home"><div class="top">
  <div class="brand"><div class="mark"><img src="assets/images/hadith-library-3d-logo.png.jpg" alt="The Hadith Library 3D logo"></div><div><h1>The Hadith Library</h1><p class="tagline">Study and Search the Prophetic Hadith</p><div class="small" style="color:#f0d69e">Knowledge · Research · References</div></div></div>
- <nav aria-label="Main navigation"><a href="#home">Home</a><a href="#books">Hadith Books</a><a href="#hadiths">Hadith</a><a href="#social">Social Media</a><a href="admin.html" id="adminNavLink" hidden>Admin</a><button id="installAppButton" class="install-app-button" type="button">Install App</button><button id="signOutButton" type="button">Sign Out</button></nav>
+ <nav aria-label="Main navigation"><a href="#home">Home</a><a href="#books">Hadith Books</a><a href="#hadiths">Hadith</a><a href="#video-hadiths">Video Hadiths</a><a href="#social">Social Media</a><a href="admin.html" id="adminNavLink" hidden>Admin</a><button id="installAppButton" class="install-app-button" type="button">Install App</button><button id="signOutButton" type="button">Sign Out</button></nav>
 </div></header>
 <main>
 <section class="welcome-banner" aria-label="Welcome to The Hadith Library">
@@ -320,6 +326,10 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
 </section>
 <section id="books"><div class="section-title"><h2>Hadith Books</h2><div class="filters"><select id="collectionFilter" aria-label="Filter by collection"><option value="all">All Collections</option></select><select id="sortFilter" aria-label="Sort records"><option value="asc">Oldest / Lowest number first</option><option value="desc">Newest / Highest number first</option></select></div></div><div class="books" id="bookList"></div></section>
 <section id="hadiths"><div class="section-title"><h2>Hadith Records</h2><span id="count" class="small"></span></div><div id="hadithList" class="list"><div class="empty">Loading Hadith records…</div></div><div class="pager"><button id="prevPage" class="secondary" type="button" disabled>Previous</button><span id="pageLabel">Page 1</span><button id="nextPage" class="secondary" type="button" disabled>Next</button></div></section>
+<section id="video-hadiths" class="panel" style="margin-top:24px">
+ <div class="section-title"><h2>Video Hadiths</h2><span class="small">Watch and learn from selected Hadith videos</span></div>
+ <div id="publicVideoHadiths" class="video-hadith-grid"><div class="empty">Loading video Hadiths…</div></div>
+</section>
 
 <section class="panel comment-panel" id="comments">
   <h2>Visitor Comments</h2>
@@ -637,6 +647,23 @@ body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{display:no
   }
  }
 
+
+ async function loadVideoHadiths(){
+  const container=$('publicVideoHadiths');
+  if(!container) return;
+  container.innerHTML='<div class="empty">Loading video Hadiths…</div>';
+  const {data,error}=await db.from('video_hadiths').select('id,title,youtube_video_id,description,collection,hadith_number,reference').eq('is_published',true).order('created_at',{ascending:false});
+  if(error){console.error('Video Hadiths could not load:',error);container.innerHTML='<div class="empty">Video Hadiths are temporarily unavailable.</div>';return;}
+  if(!data?.length){container.innerHTML='<div class="empty">No video Hadiths have been added yet. Please visit again soon.</div>';return;}
+  container.innerHTML=data.map(row=>`<article class="video-hadith-card">
+   <iframe class="video-hadith-frame" src="https://www.youtube-nocookie.com/embed/${escapeHtml(row.youtube_video_id)}" title="${escapeHtml(row.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+   <div class="video-hadith-copy"><h3>${escapeHtml(row.title)}</h3>
+    ${row.description?`<p>${escapeHtml(row.description)}</p>`:''}
+    ${row.collection||row.hadith_number?`<p>${escapeHtml([row.collection,row.hadith_number?'Hadith '+row.hadith_number:''].filter(Boolean).join(' · '))}</p>`:''}
+    ${row.reference?`<p><strong>Reference:</strong> ${escapeHtml(row.reference)}</p>`:''}
+   </div></article>`).join('');
+ }
+ 
  async function loadRatingSummary() {
   const summary = $('ratingSummary');
   try {
@@ -741,7 +768,7 @@ async function activateApprovedMember(session){
   document.body.classList.remove('auth-locked');
   $('memberGate').style.display='none';
   $('signOutButton').style.display='inline-block';
-  await Promise.allSettled([loadApprovedComments(),loadHadiths(),loadRatingSummary()]);
+  await Promise.allSettled([loadApprovedComments(),loadHadiths(),loadRatingSummary(),loadVideoHadiths()]);
 }
 function lockMemberGate(message='',isError=false){
   setAdminNavVisible(false);
@@ -767,7 +794,7 @@ $('memberSignIn').addEventListener('submit',async event=>{
   button.disabled=false;button.textContent='Sign In';
   if(error){$('memberGateMessage').textContent=error.message;$('memberGateMessage').className='gate-message error';return;}
   const {data:isAdmin}=await db.rpc('is_admin');
-  if(isAdmin===true){currentUserIsAdmin=true;setAdminNavVisible(true);currentUser=data.user;document.body.classList.remove('auth-locked');$('memberGate').style.display='none';$('signOutButton').style.display='inline-block';await Promise.allSettled([loadApprovedComments(),loadHadiths(),loadRatingSummary()]);return;}
+  if(isAdmin===true){currentUserIsAdmin=true;setAdminNavVisible(true);currentUser=data.user;document.body.classList.remove('auth-locked');$('memberGate').style.display='none';$('signOutButton').style.display='inline-block';await Promise.allSettled([loadApprovedComments(),loadHadiths(),loadRatingSummary(),loadVideoHadiths()]);return;}
   await activateApprovedMember(data.session);
 });
 const TURNSTILE_SITE_KEY = '0x4AAAAAAGwWbKbBSm7k0lHf';
@@ -820,7 +847,7 @@ $('signOutButton').addEventListener('click',async()=>{await db.auth.signOut();lo
 db.auth.getSession().then(async({data,error})=>{
   if(error||!data.session){lockMemberGate();return;}
   const {data:isAdmin}=await db.rpc('is_admin');
-  if(isAdmin===true){currentUserIsAdmin=true;setAdminNavVisible(true);currentUser=data.session.user;document.body.classList.remove('auth-locked');$('memberGate').style.display='none';$('signOutButton').style.display='inline-block';await Promise.allSettled([loadApprovedComments(),loadHadiths(),loadRatingSummary()]);}
+  if(isAdmin===true){currentUserIsAdmin=true;setAdminNavVisible(true);currentUser=data.session.user;document.body.classList.remove('auth-locked');$('memberGate').style.display='none';$('signOutButton').style.display='inline-block';await Promise.allSettled([loadApprovedComments(),loadHadiths(),loadRatingSummary(),loadVideoHadiths()]);}
   else await activateApprovedMember(data.session);
 }).finally(()=>siteLoader?.classList.add('is-hidden'));
 db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')lockMemberGate('You have signed out.');});
