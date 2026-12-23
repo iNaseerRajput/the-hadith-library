@@ -330,10 +330,8 @@ header .brand h1{
 /* Animated emblem in the open right side of the desktop header */
 .header-orbit-stage{
  position:absolute;z-index:1;right:max(18px,calc((100% - 1220px)/2));top:0;
- width:430px;height:164px;display:grid;place-items:center;pointer-events:none;overflow:hidden;
- border:1px solid rgba(224,192,112,.48);border-radius:20px;
- background:radial-gradient(ellipse at 50% 46%,#1c416f 0%,#0b1c3a 60%,#050f25 100%);
- box-shadow:inset 0 0 38px #6d93d533,inset 0 -12px 24px #0009,0 10px 28px #00152b55;
+ width:430px;height:164px;display:grid;place-items:center;pointer-events:none;overflow:visible;
+ border:0;border-radius:0;background:transparent;box-shadow:none;
  perspective:900px;
 }
 .header-orbit-stars{position:absolute;inset:0;opacity:.9;background-image:radial-gradient(circle,#fff1b8 1px,transparent 1.8px),radial-gradient(circle,#9fc5ff 1px,transparent 1.8px),radial-gradient(circle,#f1d58d 1.2px,transparent 2px);background-size:37px 31px,53px 47px,79px 61px;background-position:4px 8px,19px 17px,41px 3px;animation:header-stars-glow 2.7s ease-in-out infinite alternate}
