@@ -327,32 +327,20 @@ header .brand h1{
 }
 
 
-/* Animated emblem in the open right side of the desktop header */
-.header-orbit-stage{
- position:absolute;z-index:0;right:12px;top:0;
- width:300px;height:164px;display:grid;place-items:center;pointer-events:none;overflow:visible;
- border:0;border-radius:0;background:transparent;box-shadow:none;perspective:900px;
-}
-.header-orbit-stars{position:absolute;inset:0;opacity:.9;background-image:radial-gradient(circle,#fff1b8 1px,transparent 1.8px),radial-gradient(circle,#9fc5ff 1px,transparent 1.8px),radial-gradient(circle,#f1d58d 1.2px,transparent 2px);background-size:37px 31px,53px 47px,79px 61px;background-position:4px 8px,19px 17px,41px 3px;animation:header-stars-glow 2.7s ease-in-out infinite alternate}
-.header-emblem{position:relative;width:156px;height:150px;display:grid;place-items:center;transform-style:preserve-3d;filter:drop-shadow(0 12px 10px #0009) drop-shadow(0 0 13px #d7b56d77);animation:header-emblem-hover 5s ease-in-out infinite}
-.header-wreath{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 9px #e3bd6777) drop-shadow(0 8px 8px #00152b99)}
-.header-globe-spin{animation:header-world-drift 18s linear infinite;will-change:transform;}
-@keyframes header-world-drift{from{transform:translateX(0)}to{transform:translateX(-320px)}}
-.header-logo-medallion{position:relative;z-index:2;width:96px;height:96px;display:grid;place-items:center;border-radius:50%;border:3px solid #f5df9b;background:radial-gradient(circle at 32% 25%,#52799a 0%,#183b5b 38%,#07152d 78%);box-shadow:0 0 0 5px #d7b56d35,0 0 0 10px #f6dda022,inset 0 5px 12px #ffffff55,inset 0 -9px 14px #000b,0 12px 20px #0009;transform:translateZ(18px)}
-.header-logo-medallion::before{content:"";position:absolute;inset:5px;border:1px solid #e9c875;border-radius:50%;box-shadow:inset 0 0 8px #e9c87566,0 0 8px #e9c87555}
-.header-logo-medallion img{position:relative;width:82px;height:82px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 3px 5px #000b) drop-shadow(0 0 8px #f0d38aaa);animation:header-logo-breathe 3.5s ease-in-out infinite}
-.header-orbit-glint{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff4c7;box-shadow:0 0 10px 4px #e7c36b,0 0 22px #fff1b8;z-index:3}
-.glint-one{animation:header-glint-one 7s linear infinite}.glint-two{width:4px;height:4px;animation:header-glint-two 9s linear infinite}
-
-@keyframes header-emblem-hover{0%,100%{transform:rotateX(8deg) translateY(2px)}50%{transform:rotateX(-7deg) translateY(-5px)}}
-@keyframes header-stars-glow{from{opacity:.4}to{opacity:1}}
-@keyframes header-logo-breathe{0%,100%{transform:translateZ(8px) scale(.97)}50%{transform:translateZ(18px) scale(1.04)}}
-@keyframes header-glint-one{0%{transform:translate(-110px,-50px)}25%{transform:translate(110px,-45px)}50%{transform:translate(115px,50px)}75%{transform:translate(-115px,50px)}100%{transform:translate(-110px,-50px)}}
-@keyframes header-glint-two{0%{transform:translate(115px,50px)}25%{transform:translate(-115px,45px)}50%{transform:translate(-115px,-50px)}75%{transform:translate(110px,-45px)}100%{transform:translate(115px,50px)}}
+/* Real textured 3D Earth behind the existing Hadith Library logo */
+.header-orbit-stage{position:absolute;z-index:0;right:8px;top:-12px;width:270px;height:190px;display:grid;place-items:center;pointer-events:none;overflow:visible;background:transparent;border:0;box-shadow:none;perspective:1000px}
+.header-orbit-stars,.header-orbit-glint{display:none!important}
+.header-emblem{position:relative;width:190px;height:190px;display:grid;place-items:center;transform-style:preserve-3d;filter:drop-shadow(0 12px 12px #001b2b88)}
+.header-earth-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.header-earth-canvas canvas{display:block;width:100%;height:100%;background:transparent}
+.header-logo-medallion{position:relative;z-index:2;width:96px;height:96px;display:grid;place-items:center;border-radius:50%;border:2px solid #e8d49a;background:radial-gradient(circle at 32% 25%,#315f78aa 0%,#102e45b8 58%,#061a2bcf 100%);box-shadow:0 0 0 4px #d7b56d25,inset 0 3px 10px #ffffff35,0 8px 18px #0008;transform:translateZ(22px)}
+.header-logo-medallion::before{content:"";position:absolute;inset:4px;border:1px solid #f0d99a99;border-radius:50%;pointer-events:none}
+.header-logo-medallion img{position:relative;width:82px;height:82px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 2px 5px #000b);animation:header-logo-breathe 4s ease-in-out infinite}
+@keyframes header-logo-breathe{0%,100%{transform:scale(.98)}50%{transform:scale(1.025)}}
 header nav{position:relative;z-index:2}
-@media(max-width:1050px){.header-orbit-stage{width:270px;height:150px;right:8px}.header-emblem{width:140px;height:136px}.header-logo-medallion{width:84px;height:84px}.header-logo-medallion img{width:72px;height:72px}}
+@media(max-width:1050px){.header-orbit-stage{width:230px;height:170px;right:4px;top:-8px}.header-emblem{width:166px;height:166px}.header-logo-medallion{width:84px;height:84px}.header-logo-medallion img{width:72px;height:72px}}
 @media(max-width:700px){.header-orbit-stage{display:none}}
-@media(prefers-reduced-motion:reduce){.header-globe-spin,.header-emblem,.header-orbit-stars,.header-logo-medallion img,.header-orbit-glint{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.header-logo-medallion img{animation:none!important}}
 
 </style>
 </head>
@@ -403,40 +391,7 @@ header nav{position:relative;z-index:2}
  <div class="loader-subtitle">Loading</div>
 </div>
 
-<header id="home"><div class="header-orbit-stage" aria-hidden="true"><div class="header-orbit-stars"></div><div class="header-emblem"><svg class="header-wreath" viewBox="0 0 320 320" focusable="false" aria-hidden="true">
-<defs>
- <radialGradient id="earthOcean" cx="34%" cy="27%" r="78%"><stop offset="0" stop-color="#75c8e8"/><stop offset=".38" stop-color="#176b9d"/><stop offset=".78" stop-color="#07365f"/><stop offset="1" stop-color="#031a35"/></radialGradient>
- <radialGradient id="earthShade" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff" stop-opacity=".28"/><stop offset=".62" stop-color="#00172b" stop-opacity="0"/><stop offset="1" stop-color="#000b1b" stop-opacity=".8"/></radialGradient>
- <clipPath id="globeClip"><circle cx="160" cy="160" r="104"/></clipPath>
-</defs>
-<circle cx="160" cy="160" r="108" fill="url(#earthOcean)" stroke="#d9f3ff" stroke-width="2.5"/>
-<g clip-path="url(#globeClip)">
- <g class="header-globe-spin">
-  <g fill="#8fbf78" stroke="#d8e9a7" stroke-width="1.2" stroke-linejoin="round">
-   <path d="M-8 105L10 91 27 86 40 73 60 69 75 78 88 76 98 89 92 103 78 111 72 126 60 137 55 154 43 165 38 185 26 192 17 178 12 159 2 147Z"/>
-   <path d="M62 174L78 169 91 180 98 198 91 218 83 238 70 253 61 239 57 217 50 201Z"/>
-   <path d="M122 92L136 82 151 85 159 96 151 108 137 111 127 105Z"/>
-   <path d="M137 116L158 108 177 116 187 133 181 154 172 174 165 199 151 218 140 204 135 182 126 161 128 139Z"/>
-   <path d="M164 82L184 69 209 67 226 76 246 72 268 83 292 86 316 101 309 117 286 121 272 134 249 128 234 140 216 134 204 119 188 120 177 105Z"/>
-   <path d="M222 157L238 149 253 156 264 171 257 186 243 191 231 181Z"/>
-   <path d="M270 204L285 197 301 204 307 218 294 229 279 222Z"/>
-   <path d="M312 105L330 94 348 100 359 116 350 132 334 137 320 126Z"/>
-   <path d="M382 105L400 91 417 86 430 73 450 69 465 78 478 76 488 89 482 103 468 111 462 126 450 137 445 154 433 165 428 185 416 192 407 178 402 159 392 147Z"/>
-   <path d="M452 174L468 169 481 180 488 198 481 218 473 238 460 253 451 239 447 217 440 201Z"/>
-   <path d="M512 92L526 82 541 85 549 96 541 108 527 111 517 105Z"/>
-   <path d="M537 116L558 108 577 116 587 133 581 154 572 174 565 199 551 218 540 204 535 182 526 161 528 139Z"/>
-   <path d="M564 82L584 69 609 67 626 76 646 72 668 83 692 86 716 101 709 117 686 121 672 134 649 128 634 140 616 134 604 119 588 120 577 105Z"/>
-  </g>
- </g>
- <g fill="none" stroke="#d9f3ff" stroke-width="1.4" opacity=".42">
-  <ellipse cx="160" cy="160" rx="104" ry="34"/><ellipse cx="160" cy="160" rx="104" ry="69"/>
-  <ellipse cx="160" cy="160" rx="38" ry="104"/><ellipse cx="160" cy="160" rx="72" ry="104"/>
-  <path d="M56 160H264"/>
- </g>
- <circle cx="160" cy="160" r="104" fill="url(#earthShade)"/>
-</g>
-<circle cx="160" cy="160" r="108" fill="none" stroke="#e9f7ff" stroke-width="2.8" opacity=".95"/>
-</svg><div class="header-logo-medallion"><img src="assets/images/hadith-library-3d-logo.png.jpg" alt=""></div></div><span class="header-orbit-glint glint-one"></span><span class="header-orbit-glint glint-two"></span></div><div class="top">
+<header id="home"><div class="header-orbit-stage" aria-hidden="true"><div class="header-emblem"><div class="header-earth-canvas"></div><div class="header-logo-medallion"><img src="assets/images/hadith-library-3d-logo.png.jpg" alt=""></div></div></div><div class="top">
  <div class="brand"><div class="mark"><img src="assets/images/hadith-library-3d-logo.png.jpg" alt="The Hadith Library 3D logo"></div><div><h1>The Hadith Library</h1><p class="tagline">Study and Search the Prophetic Hadith</p><div class="small" style="color:#f0d69e">Knowledge · Research · References</div></div></div>
  <nav aria-label="Main navigation"><a href="#home">Home</a><a href="#books">Hadith Books</a><a href="#hadiths">Hadith</a><a href="#video-hadiths">Video Hadiths</a><a href="#social">Social Media</a><a href="admin.html" id="adminNavLink" hidden>Admin</a><button id="installAppButton" class="install-app-button" type="button">Install App</button><button id="signOutButton" type="button">Sign Out</button></nav>
 </div></header>
@@ -1067,6 +1022,59 @@ db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')lockMemberGate('You 
   if('serviceWorker' in navigator){
     window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(()=>{}));
   }
+})();
+</script>
+<script type="module">
+(()=> {
+ const host=document.querySelector('.header-earth-canvas');
+ if(!host || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+ const start=async()=>{
+  try{
+   const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+   if(!host.isConnected) return;
+   const width=Math.max(1,host.clientWidth),height=Math.max(1,host.clientHeight);
+   const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+   renderer.setSize(width,height,false);
+   renderer.setClearColor(0x000000,0);
+   renderer.outputColorSpace=THREE.SRGBColorSpace;
+   host.appendChild(renderer.domElement);
+   const scene=new THREE.Scene();
+   const camera=new THREE.PerspectiveCamera(34,width/height,.1,30);
+   camera.position.z=4.15;
+   const earthGroup=new THREE.Group();scene.add(earthGroup);
+   scene.add(new THREE.AmbientLight(0xffffff,1.45));
+   const keyLight=new THREE.DirectionalLight(0xffffff,2.15);keyLight.position.set(-3,2.5,4);scene.add(keyLight);
+   const rimLight=new THREE.DirectionalLight(0x4cbbff,1.15);rimLight.position.set(3,-1,-3);scene.add(rimLight);
+   const loader=new THREE.TextureLoader();loader.setCrossOrigin('anonymous');
+   const earthTexture=await new Promise((resolve,reject)=>loader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg',resolve,undefined,reject));
+   earthTexture.colorSpace=THREE.SRGBColorSpace;
+   const earth=new THREE.Mesh(new THREE.SphereGeometry(1.22,72,72),new THREE.MeshPhongMaterial({map:earthTexture,specular:new THREE.Color(0x263d55),shininess:12}));
+   earth.rotation.z=0.08;earthGroup.add(earth);
+   const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.255,64,64),new THREE.MeshBasicMaterial({color:0x58bfff,transparent:true,opacity:.12,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false}));
+   earthGroup.add(atmosphere);
+   earthGroup.rotation.x=-0.12;
+   let frame=0,visible=true;
+   const observer=new IntersectionObserver(entries=>{visible=entries.some(entry=>entry.isIntersecting);});
+   observer.observe(host);
+   const draw=()=>{
+    frame=requestAnimationFrame(draw);
+    if(!visible || document.hidden) return;
+    earth.rotation.y+=0.0019;
+    renderer.render(scene,camera);
+   };
+   draw();
+   window.addEventListener('resize',()=>{
+    if(!host.isConnected)return;
+    const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
+    camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+   },{passive:true});
+  }catch(error){
+   console.warn('3D Earth could not be loaded:',error);
+   host.classList.add('earth-fallback');
+  }
+ };
+ if('requestIdleCallback' in window) window.requestIdleCallback(start,{timeout:1800}); else window.setTimeout(start,300);
 })();
 </script>
 </body>
