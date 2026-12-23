@@ -329,47 +329,27 @@ header .brand h1{
 
 /* Animated emblem in the open right side of the desktop header */
 .header-orbit-stage{
- position:absolute;z-index:1;right:max(22px,calc((100% - 1180px)/2));top:2px;
- width:310px;height:126px;display:grid;place-items:center;pointer-events:none;overflow:hidden;
+ position:absolute;z-index:1;right:max(24px,calc((100% - 1180px)/2));top:4px;
+ width:330px;height:150px;display:grid;place-items:center;pointer-events:none;overflow:hidden;
+ border:1px solid rgba(224,192,112,.35);border-radius:18px;
+ background:radial-gradient(ellipse at 50% 48%,#17345f 0%,#0b1c3a 58%,#07142d 100%);
+ box-shadow:inset 0 0 28px #4c6eaa22,0 8px 22px #00152b30;
 }
-.header-orbit-halo{
- position:absolute;width:210px;height:118px;border-radius:50%;
- background:radial-gradient(ellipse,rgba(215,181,109,.16) 0%,rgba(215,181,109,.07) 38%,transparent 72%);
-}
-.header-orbit-stars{
- position:absolute;inset:5px 20px;
- background-image:radial-gradient(circle,#f4d58b 1px,transparent 1.8px),radial-gradient(circle,#fff4d0 1px,transparent 1.8px),radial-gradient(circle,#e7ca83 1.2px,transparent 2px);
- background-size:73px 47px,101px 61px,137px 79px;
- background-position:3px 8px,28px 17px,61px 3px;
- opacity:.72;animation:header-stars-glow 3.8s ease-in-out infinite alternate;
-}
-.header-orbit-ring{
- position:absolute;width:220px;height:78px;border:1px solid rgba(231,202,131,.8);
- border-radius:50%;transform:rotate(-17deg);box-shadow:0 0 10px #e7ca8330,inset 0 0 8px #e7ca831c;
-}
-.header-orbit-ring.ring-two{
- width:250px;height:90px;transform:rotate(24deg);
- border-color:rgba(255,235,184,.45);border-style:dashed;animation:header-ring-spin 18s linear infinite;
-}
-.header-orbit-logo{
- position:relative;z-index:2;width:82px;height:82px;object-fit:contain;border-radius:50%;
- filter:drop-shadow(0 0 9px #e7ca8377) drop-shadow(0 5px 9px #001b1580);
- animation:header-logo-float 4s ease-in-out infinite;
-}
-.header-orbit-stage::before,.header-orbit-stage::after{
- content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#ffe3a0;
- box-shadow:0 0 8px 3px #e7ca83aa,0 0 18px #e7ca8377;
-}
-.header-orbit-stage::before{animation:header-particle-one 9s linear infinite}
-.header-orbit-stage::after{width:4px;height:4px;animation:header-particle-two 12s linear infinite}
-@keyframes header-ring-spin{to{transform:rotate(384deg)}}
-@keyframes header-stars-glow{from{opacity:.35}to{opacity:.9}}
-@keyframes header-logo-float{0%,100%{transform:translateY(2px) scale(.98)}50%{transform:translateY(-3px) scale(1.03)}}
-@keyframes header-particle-one{0%{transform:translate(-104px,-25px)}25%{transform:translate(95px,-34px)}50%{transform:translate(108px,27px)}75%{transform:translate(-96px,34px)}100%{transform:translate(-104px,-25px)}}
-@keyframes header-particle-two{0%{transform:translate(104px,28px)}25%{transform:translate(-92px,28px)}50%{transform:translate(-108px,-25px)}75%{transform:translate(94px,-32px)}100%{transform:translate(104px,28px)}}
-@media(max-width:900px){.header-orbit-stage{width:230px;right:18px;opacity:.78}.header-orbit-ring{width:175px}.header-orbit-ring.ring-two{width:200px}.header-orbit-logo{width:66px;height:66px}}
+.header-orbit-stars{position:absolute;inset:0;opacity:.85;background-image:radial-gradient(circle,#fff1b8 1px,transparent 1.7px),radial-gradient(circle,#9fc5ff 1px,transparent 1.8px),radial-gradient(circle,#f1d58d 1.2px,transparent 2px);background-size:37px 31px,53px 47px,79px 61px;background-position:4px 8px,19px 17px,41px 3px;animation:header-stars-glow 3s ease-in-out infinite alternate}
+.header-emblem{position:relative;width:142px;height:142px;display:grid;place-items:center;filter:drop-shadow(0 0 10px #d7b56d55)}
+.header-wreath{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:header-wreath-turn 36s linear infinite;filter:drop-shadow(0 0 4px #e3bd6744)}
+.header-logo-medallion{position:relative;z-index:2;width:76px;height:76px;display:grid;place-items:center;border-radius:50%;border:1px solid #f1d68d;background:radial-gradient(circle,#183b5b,#091b36 72%);box-shadow:0 0 0 5px #d7b56d18,0 0 22px #e6c36f44}
+.header-logo-medallion img{width:66px;height:66px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 7px #f0d38a99);animation:header-logo-breathe 4s ease-in-out infinite}
+.header-orbit-glint{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff0b0;box-shadow:0 0 9px 3px #e7c36b;z-index:3}
+.glint-one{animation:header-glint-one 7s linear infinite}.glint-two{width:3px;height:3px;animation:header-glint-two 9s linear infinite}
+@keyframes header-wreath-turn{to{transform:rotate(360deg)}}
+@keyframes header-stars-glow{from{opacity:.42}to{opacity:1}}
+@keyframes header-logo-breathe{0%,100%{transform:scale(.97)}50%{transform:scale(1.04)}}
+@keyframes header-glint-one{0%{transform:translate(-105px,-48px)}25%{transform:translate(104px,-40px)}50%{transform:translate(112px,45px)}75%{transform:translate(-110px,48px)}100%{transform:translate(-105px,-48px)}}
+@keyframes header-glint-two{0%{transform:translate(112px,45px)}25%{transform:translate(-108px,38px)}50%{transform:translate(-112px,-45px)}75%{transform:translate(106px,-40px)}100%{transform:translate(112px,45px)}}
+@media(max-width:1050px){.header-orbit-stage{width:250px;right:16px}.header-emblem{width:126px;height:126px}.header-logo-medallion{width:68px;height:68px}.header-logo-medallion img{width:58px;height:58px}}
 @media(max-width:700px){.header-orbit-stage{display:none}}
-@media(prefers-reduced-motion:reduce){.header-orbit-ring.ring-two,.header-orbit-stars,.header-orbit-logo,.header-orbit-stage::before,.header-orbit-stage::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.header-wreath,.header-orbit-stars,.header-logo-medallion img,.header-orbit-glint{animation:none!important}}
 
 </style>
 </head>
@@ -420,7 +400,7 @@ header .brand h1{
  <div class="loader-subtitle">Loading</div>
 </div>
 
-<header id="home"><div class="header-orbit-stage" aria-hidden="true"><div class="header-orbit-halo"></div><div class="header-orbit-stars"></div><div class="header-orbit-ring"></div><div class="header-orbit-ring ring-two"></div><img class="header-orbit-logo" src="assets/images/hadith-library-3d-logo.png.jpg" alt=""></div><div class="top">
+<header id="home"><div class="header-orbit-stage" aria-hidden="true"><div class="header-orbit-stars"></div><div class="header-emblem"><svg class="header-wreath" viewBox="0 0 320 320" focusable="false"><defs><linearGradient id="wreathGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b5"/><stop offset=".48" stop-color="#d6a83f"/><stop offset="1" stop-color="#8c6423"/></linearGradient></defs><g fill="url(#wreathGold)" stroke="#ffe8a0" stroke-width="1.1"><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(0 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(10 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(20 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(30 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(40 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(50 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(60 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(70 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(80 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(90 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(100 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(110 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(120 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(130 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(140 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(150 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(160 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(170 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(180 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(190 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(200 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(210 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(220 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(230 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(240 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(250 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(260 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(270 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(280 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(290 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(300 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(310 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(320 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(330 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(340 160 160)" /><ellipse cx="160" cy="58" rx="5.5" ry="15" transform="rotate(350 160 160)" /></g><circle cx="160" cy="160" r="82" fill="none" stroke="#e6c36f" stroke-width="2.2"/><circle cx="160" cy="160" r="75" fill="none" stroke="#f8e5a6" stroke-width="1" stroke-dasharray="2 5"/></svg><div class="header-logo-medallion"><img src="assets/images/hadith-library-3d-logo.png.jpg" alt=""></div></div><span class="header-orbit-glint glint-one"></span><span class="header-orbit-glint glint-two"></span></div><div class="top">
  <div class="brand"><div class="mark"><img src="assets/images/hadith-library-3d-logo.png.jpg" alt="The Hadith Library 3D logo"></div><div><h1>The Hadith Library</h1><p class="tagline">Study and Search the Prophetic Hadith</p><div class="small" style="color:#f0d69e">Knowledge · Research · References</div></div></div>
  <nav aria-label="Main navigation"><a href="#home">Home</a><a href="#books">Hadith Books</a><a href="#hadiths">Hadith</a><a href="#video-hadiths">Video Hadiths</a><a href="#social">Social Media</a><a href="admin.html" id="adminNavLink" hidden>Admin</a><button id="installAppButton" class="install-app-button" type="button">Install App</button><button id="signOutButton" type="button">Sign Out</button></nav>
 </div></header>
