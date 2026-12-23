@@ -329,27 +329,30 @@ header .brand h1{
 
 /* Animated emblem in the open right side of the desktop header */
 .header-orbit-stage{
- position:absolute;z-index:1;right:max(24px,calc((100% - 1180px)/2));top:4px;
- width:330px;height:150px;display:grid;place-items:center;pointer-events:none;overflow:hidden;
- border:1px solid rgba(224,192,112,.35);border-radius:18px;
- background:radial-gradient(ellipse at 50% 48%,#17345f 0%,#0b1c3a 58%,#07142d 100%);
- box-shadow:inset 0 0 28px #4c6eaa22,0 8px 22px #00152b30;
+ position:absolute;z-index:1;right:max(18px,calc((100% - 1220px)/2));top:0;
+ width:430px;height:164px;display:grid;place-items:center;pointer-events:none;overflow:hidden;
+ border:1px solid rgba(224,192,112,.48);border-radius:20px;
+ background:radial-gradient(ellipse at 50% 46%,#1c416f 0%,#0b1c3a 60%,#050f25 100%);
+ box-shadow:inset 0 0 38px #6d93d533,inset 0 -12px 24px #0009,0 10px 28px #00152b55;
+ perspective:900px;
 }
-.header-orbit-stars{position:absolute;inset:0;opacity:.85;background-image:radial-gradient(circle,#fff1b8 1px,transparent 1.7px),radial-gradient(circle,#9fc5ff 1px,transparent 1.8px),radial-gradient(circle,#f1d58d 1.2px,transparent 2px);background-size:37px 31px,53px 47px,79px 61px;background-position:4px 8px,19px 17px,41px 3px;animation:header-stars-glow 3s ease-in-out infinite alternate}
-.header-emblem{position:relative;width:142px;height:142px;display:grid;place-items:center;filter:drop-shadow(0 0 10px #d7b56d55)}
-.header-wreath{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:header-wreath-turn 36s linear infinite;filter:drop-shadow(0 0 4px #e3bd6744)}
-.header-logo-medallion{position:relative;z-index:2;width:76px;height:76px;display:grid;place-items:center;border-radius:50%;border:1px solid #f1d68d;background:radial-gradient(circle,#183b5b,#091b36 72%);box-shadow:0 0 0 5px #d7b56d18,0 0 22px #e6c36f44}
-.header-logo-medallion img{width:66px;height:66px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 7px #f0d38a99);animation:header-logo-breathe 4s ease-in-out infinite}
-.header-orbit-glint{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff0b0;box-shadow:0 0 9px 3px #e7c36b;z-index:3}
-.glint-one{animation:header-glint-one 7s linear infinite}.glint-two{width:3px;height:3px;animation:header-glint-two 9s linear infinite}
-@keyframes header-wreath-turn{to{transform:rotate(360deg)}}
-@keyframes header-stars-glow{from{opacity:.42}to{opacity:1}}
-@keyframes header-logo-breathe{0%,100%{transform:scale(.97)}50%{transform:scale(1.04)}}
-@keyframes header-glint-one{0%{transform:translate(-105px,-48px)}25%{transform:translate(104px,-40px)}50%{transform:translate(112px,45px)}75%{transform:translate(-110px,48px)}100%{transform:translate(-105px,-48px)}}
-@keyframes header-glint-two{0%{transform:translate(112px,45px)}25%{transform:translate(-108px,38px)}50%{transform:translate(-112px,-45px)}75%{transform:translate(106px,-40px)}100%{transform:translate(112px,45px)}}
-@media(max-width:1050px){.header-orbit-stage{width:250px;right:16px}.header-emblem{width:126px;height:126px}.header-logo-medallion{width:68px;height:68px}.header-logo-medallion img{width:58px;height:58px}}
+.header-orbit-stars{position:absolute;inset:0;opacity:.9;background-image:radial-gradient(circle,#fff1b8 1px,transparent 1.8px),radial-gradient(circle,#9fc5ff 1px,transparent 1.8px),radial-gradient(circle,#f1d58d 1.2px,transparent 2px);background-size:37px 31px,53px 47px,79px 61px;background-position:4px 8px,19px 17px,41px 3px;animation:header-stars-glow 2.7s ease-in-out infinite alternate}
+.header-emblem{position:relative;width:178px;height:158px;display:grid;place-items:center;transform-style:preserve-3d;filter:drop-shadow(0 12px 10px #0009) drop-shadow(0 0 13px #d7b56d77);animation:header-emblem-hover 5s ease-in-out infinite}
+.header-wreath{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform-style:preserve-3d;animation:header-wreath-3d 24s linear infinite;filter:drop-shadow(0 2px 1px #fff0b5) drop-shadow(0 6px 5px #6b4518) drop-shadow(0 0 8px #e3bd6777)}
+.header-logo-medallion{position:relative;z-index:2;width:96px;height:96px;display:grid;place-items:center;border-radius:50%;border:3px solid #f5df9b;background:radial-gradient(circle at 32% 25%,#52799a 0%,#183b5b 38%,#07152d 78%);box-shadow:0 0 0 5px #d7b56d35,0 0 0 10px #f6dda022,inset 0 5px 12px #ffffff55,inset 0 -9px 14px #000b,0 12px 20px #0009;transform:translateZ(18px)}
+.header-logo-medallion::before{content:"";position:absolute;inset:5px;border:1px solid #e9c875;border-radius:50%;box-shadow:inset 0 0 8px #e9c87566,0 0 8px #e9c87555}
+.header-logo-medallion img{position:relative;width:82px;height:82px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 3px 5px #000b) drop-shadow(0 0 8px #f0d38aaa);animation:header-logo-breathe 3.5s ease-in-out infinite}
+.header-orbit-glint{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff4c7;box-shadow:0 0 10px 4px #e7c36b,0 0 22px #fff1b8;z-index:3}
+.glint-one{animation:header-glint-one 7s linear infinite}.glint-two{width:4px;height:4px;animation:header-glint-two 9s linear infinite}
+@keyframes header-wreath-3d{0%{transform:rotateY(-18deg) rotateZ(0deg)}25%{transform:rotateY(14deg) rotateZ(90deg)}50%{transform:rotateY(18deg) rotateZ(180deg)}75%{transform:rotateY(-14deg) rotateZ(270deg)}100%{transform:rotateY(-18deg) rotateZ(360deg)}}
+@keyframes header-emblem-hover{0%,100%{transform:rotateX(8deg) translateY(2px)}50%{transform:rotateX(-7deg) translateY(-5px)}}
+@keyframes header-stars-glow{from{opacity:.4}to{opacity:1}}
+@keyframes header-logo-breathe{0%,100%{transform:translateZ(8px) scale(.97)}50%{transform:translateZ(18px) scale(1.04)}}
+@keyframes header-glint-one{0%{transform:translate(-150px,-55px)}25%{transform:translate(150px,-48px)}50%{transform:translate(158px,52px)}75%{transform:translate(-155px,55px)}100%{transform:translate(-150px,-55px)}}
+@keyframes header-glint-two{0%{transform:translate(158px,52px)}25%{transform:translate(-155px,48px)}50%{transform:translate(-158px,-52px)}75%{transform:translate(150px,-48px)}100%{transform:translate(158px,52px)}}
+@media(max-width:1050px){.header-orbit-stage{width:310px;height:150px;right:12px}.header-emblem{width:154px;height:140px}.header-logo-medallion{width:84px;height:84px}.header-logo-medallion img{width:72px;height:72px}}
 @media(max-width:700px){.header-orbit-stage{display:none}}
-@media(prefers-reduced-motion:reduce){.header-wreath,.header-orbit-stars,.header-logo-medallion img,.header-orbit-glint{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.header-wreath,.header-emblem,.header-orbit-stars,.header-logo-medallion img,.header-orbit-glint{animation:none!important}}
 
 </style>
 </head>
