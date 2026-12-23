@@ -326,6 +326,51 @@ header .brand h1{
  header .brand::before,header .brand .mark::before,header .brand .mark::after,header .brand h1{animation:none!important}
 }
 
+
+/* Animated emblem in the open right side of the desktop header */
+.header-orbit-stage{
+ position:absolute;z-index:1;right:max(22px,calc((100% - 1180px)/2));top:2px;
+ width:310px;height:126px;display:grid;place-items:center;pointer-events:none;overflow:hidden;
+}
+.header-orbit-halo{
+ position:absolute;width:210px;height:118px;border-radius:50%;
+ background:radial-gradient(ellipse,rgba(215,181,109,.16) 0%,rgba(215,181,109,.07) 38%,transparent 72%);
+}
+.header-orbit-stars{
+ position:absolute;inset:5px 20px;
+ background-image:radial-gradient(circle,#f4d58b 1px,transparent 1.8px),radial-gradient(circle,#fff4d0 1px,transparent 1.8px),radial-gradient(circle,#e7ca83 1.2px,transparent 2px);
+ background-size:73px 47px,101px 61px,137px 79px;
+ background-position:3px 8px,28px 17px,61px 3px;
+ opacity:.72;animation:header-stars-glow 3.8s ease-in-out infinite alternate;
+}
+.header-orbit-ring{
+ position:absolute;width:220px;height:78px;border:1px solid rgba(231,202,131,.8);
+ border-radius:50%;transform:rotate(-17deg);box-shadow:0 0 10px #e7ca8330,inset 0 0 8px #e7ca831c;
+}
+.header-orbit-ring.ring-two{
+ width:250px;height:90px;transform:rotate(24deg);
+ border-color:rgba(255,235,184,.45);border-style:dashed;animation:header-ring-spin 18s linear infinite;
+}
+.header-orbit-logo{
+ position:relative;z-index:2;width:82px;height:82px;object-fit:contain;border-radius:50%;
+ filter:drop-shadow(0 0 9px #e7ca8377) drop-shadow(0 5px 9px #001b1580);
+ animation:header-logo-float 4s ease-in-out infinite;
+}
+.header-orbit-stage::before,.header-orbit-stage::after{
+ content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#ffe3a0;
+ box-shadow:0 0 8px 3px #e7ca83aa,0 0 18px #e7ca8377;
+}
+.header-orbit-stage::before{animation:header-particle-one 9s linear infinite}
+.header-orbit-stage::after{width:4px;height:4px;animation:header-particle-two 12s linear infinite}
+@keyframes header-ring-spin{to{transform:rotate(384deg)}}
+@keyframes header-stars-glow{from{opacity:.35}to{opacity:.9}}
+@keyframes header-logo-float{0%,100%{transform:translateY(2px) scale(.98)}50%{transform:translateY(-3px) scale(1.03)}}
+@keyframes header-particle-one{0%{transform:translate(-104px,-25px)}25%{transform:translate(95px,-34px)}50%{transform:translate(108px,27px)}75%{transform:translate(-96px,34px)}100%{transform:translate(-104px,-25px)}}
+@keyframes header-particle-two{0%{transform:translate(104px,28px)}25%{transform:translate(-92px,28px)}50%{transform:translate(-108px,-25px)}75%{transform:translate(94px,-32px)}100%{transform:translate(104px,28px)}}
+@media(max-width:900px){.header-orbit-stage{width:230px;right:18px;opacity:.78}.header-orbit-ring{width:175px}.header-orbit-ring.ring-two{width:200px}.header-orbit-logo{width:66px;height:66px}}
+@media(max-width:700px){.header-orbit-stage{display:none}}
+@media(prefers-reduced-motion:reduce){.header-orbit-ring.ring-two,.header-orbit-stars,.header-orbit-logo,.header-orbit-stage::before,.header-orbit-stage::after{animation:none!important}}
+
 </style>
 </head>
 <body class="auth-locked">
@@ -375,7 +420,7 @@ header .brand h1{
  <div class="loader-subtitle">Loading</div>
 </div>
 
-<header id="home"><div class="top">
+<header id="home"><div class="header-orbit-stage" aria-hidden="true"><div class="header-orbit-halo"></div><div class="header-orbit-stars"></div><div class="header-orbit-ring"></div><div class="header-orbit-ring ring-two"></div><img class="header-orbit-logo" src="assets/images/hadith-library-3d-logo.png.jpg" alt=""></div><div class="top">
  <div class="brand"><div class="mark"><img src="assets/images/hadith-library-3d-logo.png.jpg" alt="The Hadith Library 3D logo"></div><div><h1>The Hadith Library</h1><p class="tagline">Study and Search the Prophetic Hadith</p><div class="small" style="color:#f0d69e">Knowledge · Research · References</div></div></div>
  <nav aria-label="Main navigation"><a href="#home">Home</a><a href="#books">Hadith Books</a><a href="#hadiths">Hadith</a><a href="#video-hadiths">Video Hadiths</a><a href="#social">Social Media</a><a href="admin.html" id="adminNavLink" hidden>Admin</a><button id="installAppButton" class="install-app-button" type="button">Install App</button><button id="signOutButton" type="button">Sign Out</button></nav>
 </div></header>
